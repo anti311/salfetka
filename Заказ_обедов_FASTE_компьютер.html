@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FASTE для компьютера</title>
+<meta name="claude:search" content="Версия предзаказа обеда к звонку FASTE для компьютера. Меню по центру, заказ справа с выбором звонка, места и оплаты, полка с номером, абонемент и экран кухни, где видно, куда уходят деньги. Похоже на приложения кофеен для заказа еды.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Onest:wght@400;600&family=Unbounded:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFF8E2,#10291F);--card:light-dark(#FFFFFF,#1B4030);--ink:light-dark(#17392C,#FFF6DF);--dim:light-dark(#4F6B5D,#BBD0C4);--line:light-dark(#E6D7A4,#31604C);--head:light-dark(#17392C,#0B2018);--rim:#0F2A20;--gold:#F2B42C;--tom:light-dark(#B93A22,#FF9C86);--b:light-dark(#17392C,#F2B42C);--bt:light-dark(#FFFEFA,#17392C);--soft:light-dark(#FFEDBD,#24513F);--cloth:linear-gradient(90deg,rgba(255,255,255,.13) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.13) 50%,transparent 50%);--cloth2:linear-gradient(90deg,rgba(255,255,255,.055) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.055) 50%,transparent 50%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.42 Onest,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Unbounded,Onest,sans-serif;font-weight:500;margin:0;line-height:1.16;letter-spacing:-.01em}
+p{margin:0}button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:start}small{font-size:14px;line-height:1.35}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}h2:focus,h2:focus-visible{outline:0}
+.ic{width:22px;height:22px;display:block;flex:none}.art,.scene,.bundle,.mini{display:block;width:100%;height:auto}
+.hand{font:700 30px/1 Caveat,cursive}.ptx{display:block;flex:1}.ptx b,.ptx small{display:block}.ptx b{font-weight:600;line-height:1.25}
+.link{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold);text-decoration-thickness:2px;min-height:44px;font-weight:600}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+.logo{height:26px;width:auto;display:block;--rim:light-dark(#17392C,#0B2018)}
+.grow{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* раскладка для компьютера: разделы слева, меню по центру, заказ справа */
+.desk{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:18px;height:76px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line)}
+.top .pick{width:auto;flex:0 1 440px;min-width:0;gap:12px;padding:7px 16px 7px 7px;border-radius:999px}
+.top .pick .num{padding:9px 13px;font-size:17px;border-radius:999px}
+.top .pick b,.top .pick small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpill{display:flex;align-items:center;gap:10px;min-height:44px;max-width:320px;padding:0 18px;border-radius:22px;background:var(--gold);color:#17392C;font-weight:600}
+.tpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpill i{width:10px;height:10px;border-radius:50%;background:#17392C;flex:none}
+.ava{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#17392C;display:grid;place-items:center;font:500 17px/1 Unbounded,sans-serif;flex:none}
+.shell{min-height:0;display:grid;grid-template-columns:236px minmax(0,1fr) 380px}
+
+.cats{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:22px 14px 24px 22px;background:var(--bg);scrollbar-width:thin}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{min-height:46px;padding:0 16px;border-radius:16px;font-weight:600;transition:background .15s}
+.tabs button:hover{background:var(--soft)}
+.tabs [aria-current=true]{background:var(--b);color:var(--bt)}
+.promo{display:block;width:100%;padding:16px 18px;border-radius:22px;background:var(--head);color:#FFFEFA}
+.promo b{display:block;font:500 17px/1.2 Unbounded,Onest,sans-serif;color:var(--gold)}
+.promo span{display:block;margin-top:6px;font-size:14px;line-height:1.35;color:#BFD2C6}
+.cats .link{align-self:flex-start}
+
+.menu{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 28px 56px;scrollbar-width:thin;scroll-padding-top:12px}
+.wrap{max-width:880px;margin:0 auto}
+.hero{padding:26px 0 0}
+.hero h1{font-size:clamp(26px,2.4vw,34px);line-height:1.1}
+.hero p{color:var(--dim);margin-top:8px;max-width:36em}
+.live{display:flex;align-items:center;gap:13px;width:100%;margin-top:18px;padding:9px 16px 9px 12px;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 2px var(--gold)}
+.live .kn{width:46px;flex:none}.live b{font-weight:600;display:block}.live small{color:var(--dim);display:block}.live>span:nth-child(2){flex:1}
+.stories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.st{height:150px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;background-image:var(--cloth);background-size:36px 36px;transition:transform .15s}
+.st:hover{transform:translateY(-2px)}
+.st b{padding:0 14px 12px;font-weight:600;font-size:15px;line-height:1.15}
+.si{display:block;height:100px;overflow:hidden}.si .scene{width:150%;margin:-6px 0 0 -25%}.si .art{width:118%;margin:6px 0 0 -9%}.si .bundle{width:78px;margin:8px auto 0}
+.coupon{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:15px 24px;color:#17392C;background:radial-gradient(circle at 0 50%,transparent 11px,#F2B42C 11.500px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 11px,#F2B42C 11.500px) right/51% 100% no-repeat;border-radius:18px}
+.coupon b{font-weight:600;display:block}.coupon .num{font-size:24px;white-space:nowrap}
+.again{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border-radius:24px;padding:10px 12px}.again small{color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.again .pill{background:var(--b);color:var(--bt)}
+.mi{display:flex}.mi>span{width:46px;height:46px;border-radius:50%;background-color:var(--c);overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--card)}.mi>span+span{margin-left:-20px}.mi .art{width:40px}
+
+.sec{margin-top:32px}
+.sec h2{font-size:24px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.sec h2 i{font:600 13px/1 Onest,sans-serif;letter-spacing:0;background:var(--gold);color:#17392C;border-radius:12px;padding:6px 11px 7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid:not(.g4) .card:not(.wide):not(.row) .im>.art{width:auto;max-width:100%;height:300px}
+.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1380px){.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:var(--cloth);background-size:44px 44px;background-color:var(--c);color:var(--t);min-height:252px;padding:12px;transition:background-color .3s}
+.card.wide{grid-column:1/-1}
+.card.row{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:end;min-height:0}.card.row .im{flex:0 0 46%;margin:-6px 0}.card.row .cap{flex:1;padding:0 6px 62px 14px}.card.row .pill{position:absolute;right:12px;bottom:12px}
+.hit{position:absolute;inset:0;border-radius:28px;z-index:1}.hit:focus-visible{outline-offset:-5px;outline-color:var(--t)}
+.im{flex:1;display:grid;place-items:center;transition:transform .25s}.card:hover .im{transform:scale(1.03)}.wide .im{padding:2px 6px 0}.wide .im>.art{max-width:480px}
+.cap{padding:8px 4px 10px}.cap b{display:block;font-weight:600;font-size:17px;line-height:1.2}.cap small{opacity:.85}
+.wide .cap b{font-size:20px}.wide .cap{padding-inline-end:140px;padding-bottom:4px}.wide .pill{position:absolute;right:14px;bottom:14px}
+.new{position:absolute;top:12px;left:12px;background:#FFFEFA;color:#17392C;border-radius:12px;padding:2px 10px 3px;font-size:13px;font-weight:600}
+.pill{position:relative;z-index:2;min-height:44px;padding:0 17px;border-radius:22px;background:#FFFEFA;color:#17392C;font-weight:600;white-space:nowrap;text-align:center}
+.pill.on{display:flex;align-items:center;justify-content:space-between;padding:0;background:var(--b);color:var(--bt);min-width:120px}.pill.on b{min-width:20px;text-align:center}
+.pm{width:44px;height:44px;display:grid;place-items:center;font:600 22px/1 Onest,sans-serif;border-radius:22px}
+
+.kit{margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+.kit .lead{font-size:clamp(30px,3vw,42px);line-height:1.08}
+.kit .intro{font-size:17px;margin:12px 0 22px;max-width:34em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+.tick{background:#FFFEFA;color:#17392C;border-radius:4px 4px 12px 12px;padding:14px 17px 16px;box-shadow:0 8px 22px rgba(23,57,44,.16);border-top:5px dashed #D9A02A}
+.tick .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tick .hd .num{font-size:24px}.tick small{color:#4F6B5D}.tick ul{margin:8px 0 6px;padding:0;list-style:none}.tick li{padding:5px 0;border-top:1px solid #E6E2D2;line-height:1.35;font-size:15px}
+.money{margin-top:16px;background:var(--card);border-radius:22px;padding:17px 19px}.money h3{font-size:18px;margin:0 0 12px}
+.cut{display:flex;height:30px;border-radius:10px;overflow:hidden;margin-bottom:12px}.cut i{display:block}
+.money dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 14px;margin:0;font-size:15px}.money dd{margin:0;text-align:end;font-weight:600;white-space:nowrap}.money dt::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:9px;background:var(--c);vertical-align:-1px}
+
+.side{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--card);border-left:1px solid var(--line)}
+.side-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 22px 12px;scrollbar-width:thin}
+.side-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.side-head h2{font-size:22px}
+.side-head span{color:var(--dim);font-size:14px;white-space:nowrap}
+.side .ln{padding:12px 0}
+.side .th{flex:0 0 74px;height:74px}.side .th .art{width:66px}
+.side .pick{width:100%;margin-top:18px}
+.side .fld{margin-top:18px}.side .fld input{background:var(--bg)}
+.side h3{font-size:16px;margin:18px 0 9px}
+.side .offer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+.side .offer button{flex:none;width:100%}
+.side .offer .art{height:72px}
+.side .seg.three button{font-size:14px;padding:0 2px;white-space:nowrap}
+.side-foot{padding:14px 22px 20px;border-top:1px solid var(--line)}
+.side-foot .cta{width:100%}
+.side-foot .cta:disabled{opacity:.45;cursor:default}
+.empty{margin-top:8px;padding:24px 18px;border-radius:22px;background:var(--soft);text-align:center}
+.empty b{display:block;font-weight:600;font-size:17px}
+.empty p{margin-top:6px;color:var(--dim);font-size:15px}
+
+.ln{display:flex;gap:13px;padding:10px 0;border-bottom:1px solid var(--line)}.th{flex:0 0 78px;height:78px;border-radius:22px;background:var(--cloth);background-size:26px 26px;background-color:var(--c);display:grid;place-items:center;overflow:hidden}.th .art{width:70px}
+.lt{flex:1}.lt b{font-weight:600}.lt small{display:block;color:var(--dim)}.lr{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.lr .num{font-size:16px;white-space:nowrap}
+.step{display:flex;align-items:center;background:var(--soft);border-radius:22px}.step b{min-width:20px;text-align:center}
+.offer{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.offer button{flex:0 0 116px;border-radius:22px;background:var(--cloth);background-size:30px 30px;background-color:var(--c);color:var(--t);padding:8px 10px 11px;text-align:center}.offer .art{height:82px}.offer b{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.fld{margin-top:18px}.fld label{display:block;font-weight:600;margin-bottom:6px}.fld input{width:100%;height:54px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);padding:0 17px;font-size:17px}
+.err{color:var(--tom);font-size:14px;font-weight:600;margin-top:6px}
+.pick{display:flex;align-items:center;gap:14px;width:100%;background:var(--head);color:#FFFEFA;border-radius:24px;padding:12px 18px 12px 12px}
+.pick .num{background:var(--gold);color:#17392C;border-radius:15px;padding:12px 13px;font-size:19px}.pick small{color:#BFD2C6}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:24px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:20px;text-align:center;font-weight:600;padding:0 8px}.seg [aria-pressed=true]{background:var(--b);color:var(--bt)}.seg.three{font-size:15px}
+.times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.times button{min-height:54px;border-radius:18px;background:var(--card);text-align:center;font:500 14px/1 Unbounded,Onest,sans-serif}.times [aria-pressed=true]{background:var(--gold);color:#17392C}.times :disabled{opacity:.4;cursor:default;text-decoration:line-through}
+.pic2{border-radius:24px;overflow:hidden;margin:12px 0}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:16px 0 0}.dl dt{color:var(--dim)}.dl dd{margin:0;font-weight:600}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;width:100%;min-height:58px;padding:0 24px;border-radius:29px;background:var(--b);color:var(--bt);font-weight:600;font-size:17px}.cta .num{font-size:19px;white-space:nowrap}.cta span:only-child{margin:auto}
+.rnd{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--gl,var(--card));flex:none}.rnd:disabled{opacity:.3;cursor:default}.ghosted{visibility:hidden}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 8px}.ptop h2{font-size:20px;text-align:center;text-wrap:balance}
+
+/* окна поверх страницы: карточка, заказ, история, шторка выбора */
+.layer{position:fixed;inset:0;z-index:20}
+#page,#sheet,#story{display:grid;place-items:center;padding:20px;background:rgba(9,26,19,.55)}
+#story{background:rgba(9,26,19,.62)}
+#page>section{width:min(520px,100%);height:min(820px,calc(100vh - 40px));border-radius:32px;overflow:hidden;box-shadow:0 30px 70px rgba(9,26,19,.4)}
+#story>section{width:min(440px,100%);height:min(780px,calc(100vh - 40px));border-radius:32px;overflow:hidden}
+.panel{position:relative;background:var(--bg);color:var(--ink);border-radius:32px;width:min(560px,100%);max-height:min(820px,calc(100vh - 40px));display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;animation:up .24s ease-out;box-shadow:0 30px 70px rgba(9,26,19,.4)}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.panel .body{overflow-y:auto;padding:0 18px 20px;overscroll-behavior:contain}
+.panel h2{font-size:23px;position:sticky;top:0;z-index:1;background:var(--bg);margin:0 -18px 4px;padding:22px 74px 12px 18px}
+.panel h3{font-size:17px;margin:20px 0 9px}
+.x{position:absolute;z-index:2;top:13px;right:14px;width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.act{padding:10px 18px 18px;background:inherit}
+.toast{position:fixed;left:0;right:0;bottom:24px;z-index:30;margin:0 auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#FFFEFA;color:#17392C;border-radius:20px;padding:10px 18px;min-height:52px;box-shadow:0 12px 34px rgba(9,26,19,.3);font-size:15px;line-height:1.3;opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
+.toast.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}.toast button{font-weight:600;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+
+/* карточка блюда */
+.prod{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;background:var(--cloth);background-size:64px 64px;background-color:var(--c);color:var(--t);transition:background-color .35s;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.4}}
+.nut{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3.2vw,20px);padding:2px 12px;text-align:center;font-size:13px}.nut span b{display:block;font-weight:600;font-size:16px;white-space:nowrap}
+.det{display:flex;align-items:center;gap:3px;min-height:44px;padding:0 9px 0 14px;border-radius:22px;background:var(--gl);font-weight:600;font-size:14px}.det .ic{width:18px;height:18px}
+.stagewrap{position:relative;min-height:0}.deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.deck::-webkit-scrollbar{display:none}.deck:focus-visible{outline-offset:-6px;outline-color:var(--t)}
+.pg{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:6px 20px}.pg .art{height:100%;max-height:440px;max-width:480px;animation:lift .3s ease-out}
+@keyframes lift{from{transform:scale(.95)}}
+.steam{animation:st 2.4s ease-in-out infinite alternate}@keyframes st{to{transform:translateY(-7px);opacity:.35}}
+.sumr{display:flex;align-items:center;gap:6px;padding:0 10px 6px}.ar{width:44px;height:44px}.ar:disabled{visibility:hidden}
+.sum{flex:1;padding:4px 0;text-align:center;font-weight:600;font-size:15px;line-height:1.3;min-height:62px;display:grid;place-content:center;text-wrap:balance}
+.gtabs{display:flex;gap:2px;justify-content:safe center;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none}.gtabs::-webkit-scrollbar{display:none}.gtabs button{flex:none;min-height:44px;padding:0 11px;border-radius:22px;font-weight:600;font-size:15px;opacity:.88}.gtabs [aria-pressed=true]{background:var(--gl);opacity:1}
+.tiles{display:flex;gap:8px;justify-content:safe center;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}.tiles::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:0 0 100px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px 9px;border-radius:22px;background:var(--gl);text-align:center}.tile .mini{width:56px;margin-bottom:3px}.tile b{font-weight:600;font-size:14px;line-height:1.15;min-height:32px;display:grid;place-items:center}.tile small{font-size:13px;opacity:.88}
+.tile[aria-pressed=true]{background:#FFFEFA;color:#17392C}.tick2{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#5C9E49;color:#FFFEFA;display:grid;place-items:center}.tick2 .ic{width:15px;height:15px}
+.buy{display:flex;gap:8px;padding:4px 14px 16px}.qty{display:flex;align-items:center;border-radius:29px;background:var(--gl);padding:0 6px;font-weight:600;font-size:17px}.qty b{min-width:22px;text-align:center}
+
+/* заказ на полке */
+.ord{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#17392C;color:#FFFEFA;--gl:rgba(255,255,255,.14);--b:#F2B42C;--bt:#17392C}
+.ord .body,.me .body{overflow-y:auto;padding:4px 18px 22px;overscroll-behavior:contain}.ord .body>*,.me .body>*{max-width:600px;margin-inline:auto}.tm{font-weight:600}
+.ord h2{font-size:clamp(24px,7vw,30px);text-align:center;text-wrap:balance;margin-top:8px}.sub{text-align:center;color:#BFD2C6;margin-top:7px!important;text-wrap:balance}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:20px;background:#0B2018;border-radius:26px;padding:11px}
+.cell{border-radius:15px;background:#24513F;display:grid;grid-template-rows:minmax(56px,1fr) auto;place-items:center;padding:8px 4px 6px;font-size:13px;color:#BFD2C6}.cell svg{width:min(54px,100%);display:block}.cell span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me.cell{background:#3A6B56;color:#FFFEFA;font-weight:600;height:auto;box-shadow:inset 0 0 0 2px var(--gold)}.s2 .me.cell{background:var(--gold);color:#17392C;box-shadow:0 0 0 4px rgba(242,180,44,.35),0 0 34px rgba(242,180,44,.55);animation:glow 1.5s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 7px rgba(242,180,44,.22),0 0 46px rgba(242,180,44,.7)}}
+.dots{display:flex;gap:5px}.dots u{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:bl 1s infinite alternate}.dots u:nth-child(2){animation-delay:.25s}.dots u:nth-child(3){animation-delay:.5s}@keyframes bl{to{opacity:.25}}
+.tiny{font-size:13px;color:#BFD2C6;text-align:center;margin-top:7px!important}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px auto 0;padding:0;list-style:none;font-size:15px;text-align:center;color:#BFD2C6}.steps li::before{content:"";display:block;height:7px;border-radius:4px;background:#3A6B56;margin-bottom:7px}.steps .on{color:#FFFEFA;font-weight:600}.steps .on::before{background:var(--gold)}
+.codes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.codes div{background:var(--gl);border-radius:20px;padding:11px 14px;font-size:14px;color:#BFD2C6}.codes b{display:block;color:#FFFEFA;font:500 clamp(18px,5.6vw,24px)/1.2 Unbounded,sans-serif}
+.how{display:flex;align-items:center;gap:14px;margin-top:10px;background:var(--gl);border-radius:22px;padding:10px 14px 10px 10px;font-size:15px}.hp{flex:0 0 116px;border-radius:15px;overflow:hidden}
+.bag{margin-top:10px;background:var(--gl);border-radius:22px;padding:15px 18px}.bag h3{font-size:16px;margin-bottom:7px}.bag p{font-size:15px;padding:2px 0}.tot{display:flex;justify-content:space-between;margin-top:8px!important;border-top:1px solid rgba(255,255,255,.18);padding-top:9px!important}
+.ord .link{margin-top:12px!important;margin-right:20px!important}
+
+/* профиль и абонемент */
+.me:not(.cell){height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}.me h3{font-size:18px;margin:24px 0 8px}
+.box.gold{background:var(--cloth);background-size:44px 44px;background-color:#F2B42C;color:#17392C;border-radius:28px;padding:20px;margin-top:20px;--b:#17392C;--bt:#FFFEFA}.box.gold h3{margin:0 0 6px;font-size:21px}.box label{display:block;margin-top:14px;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:#17392C;margin:0}
+.cmp{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8px 10px;align-items:center;font-size:15px;margin:4px 0 10px}.cmp i{height:16px;border-radius:8px;background:rgba(23,57,44,.14);overflow:hidden}.cmp u{display:block;height:100%;background:#C8432A;border-radius:8px}.cmp u.g{background:#17392C}.cmp b{text-align:end;white-space:nowrap}.box .cta{margin-top:14px}
+.hs{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.hs>div{flex:1}.hs b{font-weight:600;display:block}.hs small{color:var(--dim);display:block}.hs .pill{background:var(--b);color:var(--bt)}
+
+/* истории */
+.sto{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background-image:var(--cloth);background-size:64px 64px;--gl:rgba(255,255,255,.24);padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px));position:relative}
+.prog{display:flex;gap:5px;padding-inline-end:56px;height:46px;align-items:center}.prog i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.34)}.prog .on{background:#FFFEFA}.cl{position:absolute;top:12px;right:14px}
+.sart{display:grid;place-items:center;min-height:0;padding:10px 0}.sart svg{max-width:460px;max-height:100%}.sart .scene{border-radius:28px;width:100%}.sart .bundle{width:min(250px,64%)}
+.stx{padding:8px 4px 20px;max-width:560px;width:100%;margin:auto}.stx h2{font-size:clamp(26px,8vw,36px);text-wrap:balance}.stx p{font-size:18px;margin-top:9px}.sbt{display:flex;gap:8px;max-width:560px;width:100%;margin:auto}.sbt .rnd{width:58px;height:58px}
+
+/* узкие окна: колонки складываются в одну */
+@media (max-width:1000px){
+body{overflow:auto}
+.desk{height:auto;min-height:100%}
+.top{height:auto;flex-wrap:wrap;padding:12px 16px}
+.top .pick{flex:1 1 100%}
+.shell{grid-template-columns:minmax(0,1fr)}
+.cats{overflow:visible;flex-direction:row;flex-wrap:wrap}
+.tabs{flex-direction:row;flex-wrap:wrap}
+.menu{overflow:visible;padding:0 16px 40px}
+.side{border-left:0;border-top:1px solid var(--line)}
+.side-body{overflow:visible}
+.stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="desk" id="desk">
+<header class="top" id="top" aria-label="Шапка"></header>
+<div class="shell">
+<nav class="cats" id="cats" aria-label="Разделы меню"></nav>
+<main class="menu" id="home" aria-label="Меню"></main>
+<aside class="side" id="side" aria-label="Твой заказ"></aside>
+</div>
+</div>
+<div class="layer" id="page" hidden></div>
+<div class="layer" id="sheet" hidden></div>
+<div class="layer" id="story" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{ 'use strict';
+const LOGO = `<svg class="logo" viewBox="-1 -1 169.8 32" role="img" aria-label="FASTE"><path transform="translate(-1.64 28.39) scale(0.03571)" d="M136 -411H672V-328H136ZM687 -750V-667H126L185 -727V0H91V-750Z" fill="currentColor" stroke="currentColor" stroke-width="90" stroke-linejoin="round"/><path transform="translate(27.39 28.39) scale(0.03571)" d="M168 -186V-266H696V-186ZM491 -750 860 0H758L411 -718H461L113 0H11L380 -750Z" fill="currentColor" stroke="currentColor" stroke-width="90" stroke-linejoin="round"/><path transform="translate(63.29 28.39) scale(0.03571)" d="M41 -243H136Q143 -190 178 -150Q213 -110 270 -88Q328 -67 403 -67Q516 -67 582 -106Q649 -144 649 -210Q649 -261 608 -288Q566 -315 463 -327L318 -345Q181 -361 121 -410Q61 -460 61 -544Q61 -611 101 -660Q141 -710 214 -736Q286 -763 383 -763Q480 -763 556 -734Q631 -704 676 -652Q720 -599 724 -528H629Q623 -576 591 -610Q559 -645 506 -664Q452 -684 381 -684Q278 -684 216 -648Q155 -611 155 -546Q155 -496 196 -470Q236 -443 333 -431L475 -412Q574 -400 632 -377Q691 -354 717 -316Q743 -277 743 -218Q743 -147 700 -95Q658 -43 581 -15Q504 13 402 13Q299 13 219 -20Q139 -52 92 -110Q45 -167 41 -243Z" fill="currentColor" stroke="currentColor" stroke-width="90" stroke-linejoin="round"/><path transform="translate(96.14 28.39) scale(0.03571)" d="M337 -705H431V0H337ZM15 -750H753V-667H15Z" fill="currentColor" stroke="currentColor" stroke-width="90" stroke-linejoin="round"/><rect x="128.8" y="0.0" width="39.0" height="8.5" rx="3.6" fill="var(--rim)"/><rect x="130.3" y="1.5" width="36.1" height="5.6" rx="2.6" fill="#FFFDF4"/><rect x="128.8" y="10.7" width="32.8" height="8.5" rx="3.6" fill="var(--rim)"/><rect x="130.3" y="12.2" width="29.9" height="5.6" rx="2.6" fill="#EFA53A"/><rect x="128.8" y="21.4" width="39.0" height="8.5" rx="3.6" fill="var(--rim)"/><rect x="130.3" y="22.9" width="36.1" height="5.6" rx="2.6" fill="#7DBB55"/></svg>`;
+/* Рисунки FASTE: еда вид сверху, как на флаере и слайдах */
+const INK = '#17392C', EDGE = '#2F6B52';
+let uid = 0;
+const rng = s => { s = (s * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const n1 = v => (+v).toFixed(1);
+const box = (x, y, w, h, r, c, ex = '') => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="${n1(r)}" fill="${c}" ${ex}/>`;
+const dot = (x, y, r, c, ex = '') => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="${c}" ${ex}/>`;
+const oval = (x, y, a, b, c, t = 0) => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(a)}" ry="${n1(b)}" fill="${c}" transform="rotate(${n1(t)} ${n1(x)} ${n1(y)})"/>`;
+const line = (d, c, w, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${n1(w)}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const inBox = (x, y, w, h, r, g) => { const i = 'c' + (++uid); return `<clipPath id="${i}">${box(x, y, w, h, r, '#000')}</clipPath><g clip-path="url(#${i})">${g}</g>`; };
+const inDot = (x, y, r, g) => { const i = 'c' + (++uid); return `<clipPath id="${i}">${dot(x, y, r, '#000')}</clipPath><g clip-path="url(#${i})">${g}</g>`; };
+
+const GRAIN = {
+  rice: ['#F8F2E1', '#EADFC5', '#FFFFFF', '#2E3B2F'],
+  buck: ['#8A5C38', '#6D4427', '#B0804F', '#E8D2A6'],
+  bulg: ['#EBC876', '#D3A850', '#F9E4AE', '#6FAE4B']
+};
+function grain(x, y, w, h, r, seed, kind) {
+  const R = rng(seed), [bg, a, b, c] = GRAIN[kind], g = Math.max(6, Math.min(h * .12, 11)), st = g * 1.22;
+  let A = '', B = '', o = box(x, y, w, h, 0, bg);
+  for (let yy = y + st * .3; yy < y + h + st * .4; yy += st) for (let xx = x + st * .3; xx < x + w + st * .4; xx += st) {
+    const t = R() * Math.PI, px = xx + (R() - .5) * .6 * st, py = yy + (R() - .5) * .6 * st, k = kind === 'rice' ? .36 : .16, dx = Math.cos(t) * g * k, dy = Math.sin(t) * g * k;
+    const s = `M${n1(px - dx)} ${n1(py - dy)}l${n1(2 * dx)} ${n1(2 * dy)}`; R() < .5 ? A += s : B += s;
+  }
+  const sw = kind === 'rice' ? g * .42 : g * .62;
+  o += line(A, a, sw) + line(B, b, sw * 1.05);
+  for (let i = 0; i < Math.max(4, w * h / (g * g * 30)); i++) o += oval(x + g + R() * (w - 2 * g), y + g + R() * (h - 2 * g), g * .26, g * .15, c, R() * 180);
+  if (kind === 'rice') for (let i = 0; i < Math.max(2, w * h / (g * g * 60)); i++) o += dot(x + g + R() * (w - 2 * g), y + g + R() * (h - 2 * g), g * .3, 'none', `stroke="#6FAE4B" stroke-width="${n1(g * .17)}"`);
+  return inBox(x, y, w, h, r, o);
+}
+const SAUCE = {
+  teri: ['#6E3A17', '#A9571C', '#DE8B33', '#EDA64B', '#8C4516', '#FFF6E0'],
+  cream: ['#F3E3B8', '#C98F49', '#E8B66C', '#F6D595', '#C08542', '#5FA54A'],
+  tom: ['#A8331F', '#A9481C', '#DD7A33', '#EE9A50', '#8F3A16', '#7DBB55']
+};
+function piece(cx, cy, s, t, c, R) {
+  const a = s * .47, b = s * .41;
+  const blob = (k, dy = 0) => `M${n1(cx - a * k)} ${n1(cy + b * .08 * k + dy)}C${n1(cx - a * k)} ${n1(cy - b * .8 * k + dy)} ${n1(cx - a * .46 * k)} ${n1(cy - b * 1.06 * k + dy)} ${n1(cx + a * .1 * k)} ${n1(cy - b * .98 * k + dy)}C${n1(cx + a * .78 * k)} ${n1(cy - b * .9 * k + dy)} ${n1(cx + a * 1.04 * k)} ${n1(cy - b * .4 * k + dy)} ${n1(cx + a * k)} ${n1(cy + b * .18 * k + dy)}C${n1(cx + a * .94 * k)} ${n1(cy + b * .86 * k + dy)} ${n1(cx + a * .3 * k)} ${n1(cy + b * 1.04 * k + dy)} ${n1(cx - a * .22 * k)} ${n1(cy + b * .98 * k + dy)}C${n1(cx - a * .78 * k)} ${n1(cy + b * .92 * k + dy)} ${n1(cx - a * k)} ${n1(cy + b * .6 * k + dy)} ${n1(cx - a * k)} ${n1(cy + b * .08 * k + dy)}Z`;
+  const i = 'c' + (++uid); let g = `<path d="${blob(1)}" fill="${c[1]}"/><path d="${blob(.95, -s * .022)}" fill="${c[2]}"/><path d="${blob(.74, -s * .055)}" fill="${c[3]}"/>`, l = '';
+  for (const q of [-.23, .02, .27]) l += `M${n1(cx + (q - .17) * s)} ${n1(cy + s * .27)}L${n1(cx + (q + .13) * s)} ${n1(cy - s * .31)}`;
+  g += `<clipPath id="${i}"><path d="${blob(.9, -s * .02)}"/></clipPath><g clip-path="url(#${i})">${line(l, c[4], s * .062)}</g>` + line(`M${n1(cx - s * .33)} ${n1(cy - s * .12)}q${n1(s * .05)} ${n1(-s * .14)} ${n1(s * .19)} ${n1(-s * .17)}`, '#FFE3AE', s * .045);
+  let k = `<g transform="rotate(${n1(t)} ${n1(cx)} ${n1(cy)})">${g}</g>`;
+  for (let j = 0; j < 3; j++) k += oval(cx + (R() - .5) * .6 * s, cy + (R() - .5) * .5 * s, s * .04, s * .022, c[5], R() * 180);
+  return k;
+}
+function chicken(x, y, w, h, r, seed, sauce) {
+  const R = rng(seed), c = SAUCE[sauce], rows = Math.max(1, Math.round(h / 50)), H = h / rows; let o = box(x, y, w, h, 0, c[0]);
+  for (let q = 0; q < rows; q++) { const s = H * 1.02; for (let a = x + s * .3 - (q % 2 ? s * .36 : 0); a < x + w + s * .34; a += s * .76) o += piece(a + (R() - .5) * .08 * s, y + H * (q + .5) + (R() - .5) * .1 * H, s * (.94 + R() * .12), (R() - .5) * 32, c, R); }
+  return inBox(x, y, w, h, r, o);
+}
+const broc = (x, y, s) => `<path d="M${n1(x - s * .1)} ${n1(y + s * .02)}L${n1(x - s * .14)} ${n1(y + s * .42)}q${n1(s * .14)} ${n1(s * .07)} ${n1(s * .28)} 0L${n1(x + s * .1)} ${n1(y + s * .02)}Z" fill="#B9D88D"/>` + [[-.27, .02, .21], [.27, .02, .21], [0, .05, .2], [-.17, -.2, .22], [.17, -.2, .22], [0, -.12, .25]].map(p => dot(x + p[0] * s, y + p[1] * s, p[2] * s, '#3E7F3B')).join('') + [[-.28, -.03, .13], [.24, -.03, .13], [-.17, -.25, .14], [.16, -.25, .14], [0, -.15, .15], [.02, .05, .1]].map(p => dot(x + p[0] * s, y + p[1] * s, p[2] * s, '#5FA54A')).join('');
+const carrot = (x, y, s) => { const r = s * .36; let p = ''; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .4; p += `M${n1(x + Math.cos(a) * r * .26)} ${n1(y + Math.sin(a) * r * .26)}L${n1(x + Math.cos(a) * r * .62)} ${n1(y + Math.sin(a) * r * .62)}`; } return dot(x, y, r, '#E87817') + dot(x, y, r * .84, '#F79A3E') + line(p, '#E87817', r * .12); };
+const tomato = (x, y, s) => { const r = s * .36; let o = dot(x, y, r, '#CE3420') + dot(x, y, r * .86, '#EE6146'); for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4 + .3; o += oval(x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5, r * .25, r * .155, '#C93A22', a * 57.3); } return o; };
+const peas = (x, y, s) => [[-.15, .06], [.15, .08], [0, -.16]].map(p => dot(x + p[0] * s, y + p[1] * s, s * .15, '#6FAE45') + dot(x + p[0] * s - s * .02, y + p[1] * s - s * .03, s * .1, '#8CC45C')).join('');
+const cuke = (x, y, s) => { const r = s * .36; let o = dot(x, y, r, '#4F9440') + dot(x, y, r * .86, '#DDF0B8'); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; o += oval(x + Math.cos(a) * r * .42, y + Math.sin(a) * r * .42, r * .13, r * .06, '#A9CF7C', a * 57.3); } return o; };
+function veg(x, y, w, h, r, seed, seq) {
+  const R = rng(seed), rows = Math.max(1, Math.round(h / (seq === SAL ? 110 : 50))), H = h / rows, s = H * 1.06; let b = '', t = '';
+  for (let q = 0; q < rows; q++) { let i = q * 2; for (let a = x + s * .34 - (q % 2 ? s * .3 : 0); a < x + w + s * .3; a += s * .68) { b += peas(a + s * .36, y + H * (q + .5) + (R() < .5 ? -.3 : .3) * H, s * .7); t += seq[i++ % seq.length](a, y + H * (q + .5) + (R() - .5) * .12 * H, s * .94); } }
+  return inBox(x, y, w, h, r, box(x, y, w, h, 0, '#CFE2B4') + b + t);
+}
+function noodles(x, y, w, h, n, R, c, sw) { let d = ''; for (let i = 0; i < n; i++) { const px = x + R() * w, py = y + R() * h, l = 26 + R() * 30, t = R() * 6.3; d += `M${n1(px)} ${n1(py)}q${n1(Math.cos(t) * l * .5)} ${n1(Math.sin(t) * l * .5 - 14)} ${n1(Math.cos(t) * l)} ${n1(Math.sin(t) * l)}t${n1(Math.cos(t + .8) * l * .8)} ${n1(Math.sin(t + .8) * l * .8)}`; } return line(d, c, sw); }
+function pasta(x, y, w, h, r, seed, kind) {
+  const R = rng(seed); let o = box(x, y, w, h, 0, '#E8BE5C') + noodles(x - 10, y - 5, w + 20, h + 10, 46, R, '#D9A744', 6) + noodles(x - 10, y - 5, w + 20, h + 10, 60, R, '#F7DE96', 5) + noodles(x, y, w, h, 24, R, '#FFF0C2', 3.4);
+  for (let i = 0; i < 5; i++) { const px = x + w * (.12 + i * .19), py = y + h * (.35 + R() * .32); o += kind === 'chick' ? piece(px, py, h * .42, (R() - .5) * 50, SAUCE.cream, R) : tomato(px, py, h * .44); }
+  for (let i = 0; i < 16; i++) o += oval(x + R() * w, y + R() * h, 4.2, 2, '#4F9440', R() * 180);
+  return inBox(x, y, w, h, r, o);
+}
+const shade = (x, y, r) => dot(x + r * .05, y + r * .08, r * 1.01, INK, 'opacity=".14"');
+function soup(x, y, r, kind) {
+  const R = rng(5), q = r * .86, b = kind === 'borsch'; let g = dot(x, y, q, b ? '#A81F3C' : '#E9A93A') + dot(x, y + r * .03, q * .94, b ? '#C02F4B' : '#F3BD55');
+  if (b) { for (let i = 0; i < 12; i++) { const a = R() * 6.3, d = R() * q * .8; g += box(x + Math.cos(a) * d, y + Math.sin(a) * d, r * .22, r * .07, r * .03, '#8E1730', `transform="rotate(${n1(R() * 180)} ${n1(x + Math.cos(a) * d)} ${n1(y + Math.sin(a) * d)})"`); } g += dot(x + r * .08, y - r * .06, r * .3, '#FFF7EF') + dot(x + r * .02, y - r * .1, r * .2, '#FFFFFF'); }
+  else { g += noodles(x - q * .8, y - q * .7, q * 1.4, q * 1.4, 9, R, '#FBE3A0', r * .07); g += carrot(x - r * .36, y + r * .28, r * .5) + carrot(x + r * .42, y - r * .34, r * .42) + piece(x + r * .16, y + r * .2, r * .58, 14, SAUCE.cream, R); }
+  for (let i = 0; i < 9; i++) { const a = R() * 6.3, d = R() * q * .82; g += oval(x + Math.cos(a) * d, y + Math.sin(a) * d, r * .06, r * .028, '#4F9440', R() * 180); }
+  return shade(x, y, r) + dot(x, y, r, EDGE) + dot(x, y, r * .97, INK) + inDot(x, y, q, g) + line(`M${n1(x - q * .72)} ${n1(y - q * .3)}q${n1(r * .1)} ${n1(-r * .3)} ${n1(r * .38)} ${n1(-r * .42)}`, '#FFFFFF', r * .05, 'opacity=".6"');
+}
+const TEA = { black: ['#A85A1D', '#CC7A2B', '#EBAA63'], green: ['#9EA137', '#C7C75C', '#E9E89A'], berry: ['#94203F', '#BE3F5E', '#EC8FA4'] };
+function cup(x, y, r, kind) {
+  const c = TEA[kind]; let o = shade(x, y, r) + dot(x, y, r, '#FFFFFF') + dot(x, y, r * .9, '#CFE0EF') + dot(x, y, r * .82, c[0]) + dot(x, y + r * .03, r * .78, c[1]);
+  if (kind === 'black') { const a = x + r * .24, b = y + r * .2, q = r * .4; let p = ''; for (let i = 0; i < 4; i++) { const t = .35 + i * Math.PI / 4; p += `M${n1(a - Math.cos(t) * q * .74)} ${n1(b - Math.sin(t) * q * .74)}L${n1(a + Math.cos(t) * q * .74)} ${n1(b + Math.sin(t) * q * .74)}`; } o += dot(a, b, q, '#F4C62F') + dot(a, b, q * .86, '#FFF3B8') + dot(a, b, q * .76, '#FADB5A') + line(p, '#FFF3B8', q * .09); }
+  if (kind === 'green') o += [[.2, .26, 30], [.4, .04, -40]].map(p => oval(x + p[0] * r, y + p[1] * r, r * .26, r * .13, '#4F9440', p[2]) + line(`M${n1(x + p[0] * r - r * .16 * Math.cos(p[2] / 57.3))} ${n1(y + p[1] * r - r * .16 * Math.sin(p[2] / 57.3))}l${n1(r * .32 * Math.cos(p[2] / 57.3))} ${n1(r * .32 * Math.sin(p[2] / 57.3))}`, '#8CC45C', r * .04)).join('');
+  if (kind === 'berry') o += [[.1, .3, '#5C1330'], [.36, .16, '#D8432B'], [.2, .02, '#5C1330'], [.42, .4, '#D8432B']].map(p => dot(x + p[0] * r, y + p[1] * r, r * .13, p[2]) + dot(x + p[0] * r - r * .04, y + p[1] * r - r * .04, r * .035, '#FFFFFF')).join('');
+  return o + line(`M${n1(x - r * .56)} ${n1(y - r * .1)}q${n1(r * .08)} ${n1(-r * .38)} ${n1(r * .44)} ${n1(-r * .46)}`, c[2], r * .07);
+}
+function coffee(x, y, r, kind) {
+  let o = shade(x, y, r) + dot(x, y, r, '#FFFFFF') + dot(x, y, r * .9, '#E8DCC8');
+  if (kind === 'amer') return o + dot(x, y, r * .82, '#8A5A2E') + dot(x, y, r * .75, '#3B2213') + dot(x + r * .04, y + r * .05, r * .66, '#4A2C19') + line(`M${n1(x - r * .5)} ${n1(y - r * .14)}q${n1(r * .08)} ${n1(-r * .32)} ${n1(r * .4)} ${n1(-r * .4)}`, '#A9774A', r * .06);
+  o += dot(x, y, r * .82, '#A9672F') + dot(x, y, r * .76, '#C98C4E');
+  const h = (k, c) => `<path transform="translate(${n1(x)} ${n1(y + r * .06)}) scale(${n1(r * k)})" d="M0 .62C-.62 .2-.66-.12-.52-.32-.36-.54-.08-.46 0-.22 .08-.46 .36-.54 .52-.32 .66-.12 .62 .2 0 .62Z" fill="${c}"/>`;
+  return o + h(.92, '#F8EAD2') + h(.58, '#C98C4E') + h(.38, '#F8EAD2');
+}
+function croissant(x, y, s) {
+  const P = (a, b) => `${n1(x + a * s)} ${n1(y + b * s)}`, i = 'c' + (++uid);
+  const d = `M${P(-1, .5)}C${P(-1.04, -.02)} ${P(-.62, -.56)} ${P(0, -.56)}C${P(.62, -.56)} ${P(1.04, -.02)} ${P(1, .5)}C${P(.98, .62)} ${P(.8, .6)} ${P(.72, .46)}C${P(.56, .2)} ${P(.3, .12)} ${P(0, .12)}C${P(-.3, .12)} ${P(-.56, .2)} ${P(-.72, .46)}C${P(-.8, .6)} ${P(-.98, .62)} ${P(-1, .5)}Z`;
+  const seg = [[-.93, .02, -.6, .3], [-.68, -.34, -.4, .18], [-.3, -.56, -.16, .14], [.3, -.56, .16, .14], [.68, -.34, .4, .18], [.93, .02, .6, .3]];
+  return oval(x, y + s * .56, s * .98, s * .09, 'rgba(23,57,44,.14)') + `<clipPath id="${i}"><path d="${d}"/></clipPath><path d="${d}" fill="#DE8B33"/><g clip-path="url(#${i})">` + line(`M${P(-.86, .3)}C${P(-.78, -.06)} ${P(-.46, -.38)} ${P(0, -.38)}C${P(.46, -.38)} ${P(.78, -.06)} ${P(.86, .3)}`, '#F0B45C', s * .22) + seg.map(q => { const m = q[0] < 0 ? .1 : -.1; return line(`M${P(q[0], q[1])}Q${P((q[0] + q[2]) / 2 + m, (q[1] + q[3]) / 2 - .06)} ${P(q[2], q[3])}`, '#A9571C', s * .075); }).join('') + line(`M${P(-.52, -.32)}q${n1(s * .1)} ${n1(-s * .1)} ${n1(s * .2)} ${n1(-s * .12)}M${P(-.08, -.46)}q${n1(s * .1)} ${n1(-s * .03)} ${n1(s * .2)} 0M${P(.42, -.4)}q${n1(s * .1)} ${n1(s * .04)} ${n1(s * .16)} ${n1(s * .12)}`, '#FFE1A8', s * .045) + `</g><path d="${d}" fill="none" stroke="#A9571C" stroke-width="${n1(s * .04)}" stroke-linejoin="round"/>`;
+}
+function eclair(x, y, w, h) {
+  const l = x - w / 2, t = y - h / 2; let o = box(l + 3, t + 7, w, h, h / 2, INK, 'opacity=".14"') + box(l, t, w, h, h / 2, '#B8651F') + box(l + 2, t + 1, w - 4, h * .9, h * .45, '#E5A04A') + box(l + w * .06, t + h * .13, w * .88, h * .56, h * .28, '#4A2413') + box(l + w * .09, t + h * .18, w * .82, h * .22, h * .11, '#7A4326');
+  for (let i = 0; i < 7; i++) o += box(l + w * (.14 + i * .108), t + h * .28, w * .05, h * .09, h * .04, ['#F2B42C', '#FFFEFA', '#E2523A'][i % 3], `transform="rotate(${i * 47} ${n1(l + w * (.165 + i * .108))} ${n1(t + h * .32)})"`);
+  return o;
+}
+function tray(x, y, w, h, parts) {
+  const d = h * .085, g = d * .8, r = h * .2, W = w - 2 * d - g * (parts.length - 1); let a = x + d, o = box(x + 3, y + h * .05, w, h, r, INK, 'opacity=".14"') + box(x, y, w, h, r, EDGE) + box(x + d * .24, y + d * .24, w - d * .48, h - d * .48, r - d * .2, INK);
+  for (const [fn, q] of parts) { o += fn(a, y + d, W * q, h - 2 * d, r - d * .7); a += W * q + g; } return o;
+}
+const VEG = [broc, carrot, tomato, broc, carrot], SAL = [cuke, tomato, cuke, carrot];
+const hotTray = (x, y, w, h, o) => tray(x, y, w, h, [[(a, b, c, d, r) => grain(a, b, c, d, r, 3, o.side), .32], [(a, b, c, d, r) => chicken(a, b, c, d, r, 4, o.sauce), .38], [(a, b, c, d, r) => veg(a, b, c, d, r, 6, VEG), .3]]);
+const bread = (x, y, s) => `<g transform="rotate(-14 ${x} ${y})">${box(x - s * .5, y - s * .32, s, s * .64, s * .2, '#A9672F')}${box(x - s * .42, y - s * .25, s * .84, s * .5, s * .15, '#F0CF95')}${[[-.2, -.06], [.05, .08], [.22, -.05], [-.05, -.12]].map(p => dot(x + p[0] * s, y + p[1] * s, s * .035, '#D9AE6A')).join('')}</g>`;
+/* холодное: бутылка без чужих логотипов и стакан со льдом */
+const COLD = {
+  lemon: ['#B9701F', '#DD9A38', '#F4C62F'], peach: ['#C2682F', '#E8935A', '#F0774A'], green: ['#9C9A33', '#C6C45C', '#6FAE45'],
+  reg: ['#24100A', '#4A2114', '#C23A26'], zero: ['#1A0D09', '#36190F', '#2E2A28'],
+  orange: ['#DE6C14', '#F7963A', '#EF8A22'], lime: ['#A9C868', '#D7E7A0', '#4F9440'],
+  still: ['#8FBFE2', '#CBE3F5', '#4C88C5'], spark: ['#8FBFE2', '#CBE3F5', '#5C9E49']
+};
+function citrus(x, y, q, c) { let p = ''; for (let i = 0; i < 4; i++) { const t = .35 + i * Math.PI / 4; p += `M${n1(x - Math.cos(t) * q * .72)} ${n1(y - Math.sin(t) * q * .72)}L${n1(x + Math.cos(t) * q * .72)} ${n1(y + Math.sin(t) * q * .72)}`; } return dot(x, y, q, c[0]) + dot(x, y, q * .86, c[1]) + dot(x, y, q * .75, c[2]) + line(p, c[1], q * .09); }
+const leaf = (x, y, s, t) => `<path transform="translate(${n1(x)} ${n1(y)}) rotate(${t}) scale(${n1(s)})" d="M-1 0C-.5-.62.5-.62 1 0 .5.62-.5.62-1 0Z" fill="#4F9440"/>` + line(`M${n1(x - Math.cos(t / 57.3) * s * .7)} ${n1(y - Math.sin(t / 57.3) * s * .7)}L${n1(x + Math.cos(t / 57.3) * s * .7)} ${n1(y + Math.sin(t / 57.3) * s * .7)}`, '#8CC45C', s * .12);
+function badge(k, x, y, r) {
+  if (k === 'lemon') return citrus(x, y, r, ['#F4C62F', '#FFF3B8', '#FADB5A']); if (k === 'orange') return citrus(x, y, r, ['#EF7F1A', '#FFE3BD', '#F9A34B']); if (k === 'lime') return citrus(x, y, r, ['#4F9440', '#EAF5CF', '#A9D26B']);
+  if (k === 'peach') return dot(x, y, r, '#F0774A') + dot(x - r * .12, y - r * .1, r * .78, '#F7A072') + line(`M${n1(x + r * .1)} ${n1(y - r * .95)}q${n1(-r * .5)} ${n1(r * .8)} 0 ${n1(r * 1.7)}`, '#D9582E', r * .1) + leaf(x + r * .5, y - r * .95, r * .5, -24);
+  if (k === 'green') return leaf(x - r * .3, y + r * .1, r * .8, -50) + leaf(x + r * .35, y + r * .1, r * .8, -130);
+  if (k === 'still') return `<path transform="translate(${n1(x)} ${n1(y)}) scale(${n1(r)})" d="M0-1C.5-.35.75 0 .75.35A.75.7 0 0 1-.75.35C-.75 0-.5-.35 0-1Z" fill="#4C88C5"/>` + line(`M${n1(x - r * .4)} ${n1(y + r * .35)}q0 ${n1(r * .35)} ${n1(r * .36)} ${n1(r * .4)}`, '#CBE3F5', r * .14);
+  const c = k === 'spark' ? '#4C88C5' : k === 'zero' ? '#2E2A28' : '#C23A26'; return dot(x - r * .35, y + r * .3, r * .5, 'none', `stroke="${c}" stroke-width="${n1(r * .16)}"`) + dot(x + r * .45, y - r * .05, r * .34, 'none', `stroke="${c}" stroke-width="${n1(r * .16)}"`) + dot(x - r * .1, y - r * .65, r * .22, c);
+}
+function bottle(cx, cy, h, k, t = 0) {
+  const c = COLD[k], P = (a, b) => `${n1(cx + a * h)} ${n1(cy + b * h)}`;
+  const d = w => `M${P(-.046 * w, -.375)}C${P(-.05 * w, -.29)} ${P(-.158 * w, -.29)} ${P(-.158 * w, -.16)}L${P(-.158 * w, .42)}Q${P(-.158 * w, .5)} ${P(-.09 * w, .5)}L${P(.09 * w, .5)}Q${P(.158 * w, .5)} ${P(.158 * w, .42)}L${P(.158 * w, -.16)}C${P(.158 * w, -.29)} ${P(.05 * w, -.29)} ${P(.046 * w, -.375)}Z`;
+  const i = 'c' + (++uid);
+  return `<g transform="rotate(${t} ${n1(cx)} ${n1(cy)})"><path d="${d(1)}" fill="${INK}" opacity=".16" transform="translate(${n1(h * .028)} ${n1(h * .02)})"/><path d="${d(1)}" fill="#FFFFFF" opacity=".72"/><clipPath id="${i}"><path d="${d(.93)}"/></clipPath><g clip-path="url(#${i})">${box(cx - h * .2, cy - h * .3, h * .4, h * .82, 0, c[0])}${box(cx - h * .2, cy - h * .3, h * .29, h * .82, 0, c[1])}${line(`M${P(-.2, .3)}H${n1(cx + h * .2)}M${P(-.2, .37)}H${n1(cx + h * .2)}M${P(-.2, .44)}H${n1(cx + h * .2)}`, '#FFFFFF', h * .008, 'opacity=".45"')}</g>`
+    + box(cx - h * .158, cy - h * .1, h * .316, h * .34, h * .012, '#FFFDF4') + box(cx - h * .158, cy - h * .1, h * .316, h * .035, 0, c[2]) + box(cx - h * .158, cy + h * .205, h * .316, h * .035, 0, c[2]) + badge(k, cx, cy + h * .075, h * .085)
+    + box(cx - h * .058, cy - h * .485, h * .116, h * .075, h * .014, c[2]) + line([-.03, 0, .03].map(a => `M${P(a, -.47)}V${n1(cy - h * .425)}`).join(''), '#FFFFFF', h * .007, 'opacity=".5"') + box(cx - h * .05, cy - h * .407, h * .1, h * .035, h * .008, '#FFFFFF', 'opacity=".85"')
+    + line(`M${P(-.122, -.14)}V${n1(cy - h * .115)}M${P(-.122, .26)}V${n1(cy + h * .4)}`, '#FFFFFF', h * .02, 'opacity=".75"') + '</g>';
+}
+function glass(x, y, r, k) {
+  const c = COLD[k], R = rng(k.length * 7 + 3); let g = dot(x, y, r * .84, c[0]) + dot(x, y + r * .02, r * .79, c[1]);
+  for (const [a, b, t, s] of [[-.34, -.24, 18, .42], [.2, -.4, -22, .38], [-.2, .34, -12, .4], [.32, .22, 30, .36]]) g += `<g transform="rotate(${t} ${n1(x + a * r)} ${n1(y + b * r)})">${box(x + a * r - s * r / 2, y + b * r - s * r / 2, s * r, s * r, r * .08, '#FFFFFF', 'opacity=".42"')}${line(`M${n1(x + a * r - s * r * .32)} ${n1(y + b * r + s * r * .1)}v${n1(-s * r * .36)}h${n1(s * r * .3)}`, '#FFFFFF', r * .035, 'opacity=".9"')}</g>`;
+  if (['reg', 'zero', 'spark', 'orange', 'lime'].includes(k)) for (let i = 0; i < 12; i++) { const a = R() * 6.3, d = R() * r * .72; g += dot(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.02 + R() * .03), '#FFFFFF', 'opacity=".6"'); }
+  const b = k === 'reg' || k === 'zero' ? 'lemon' : k === 'spark' || k === 'still' ? 'lime' : k;
+  return shade(x, y, r) + dot(x, y, r, '#FFFFFF', 'opacity=".9"') + dot(x, y, r * .92, '#D5E6F2') + g + badge(b, x + r * .3, y + r * .34, r * .3) + line(`M${n1(x - r * .1)} ${n1(y + r * .05)}L${n1(x + r * .95)} ${n1(y - r * .95)}`, '#FFFFFF', r * .15) + line(`M${n1(x - r * .1)} ${n1(y + r * .05)}L${n1(x + r * .95)} ${n1(y - r * .95)}`, '#E2523A', r * .15, `stroke-dasharray="${n1(r * .02)} ${n1(r * .27)}" style="stroke-linecap:butt" stroke-dashoffset="0"`) + line(`M${n1(x - r * .74)} ${n1(y - r * .22)}q${n1(r * .1)} ${n1(-r * .34)} ${n1(r * .42)} ${n1(-r * .48)}`, '#FFFFFF', r * .06, 'opacity=".8"');
+}
+/* напиток к обеду: чай в чашке или холодное в стакане */
+const drink = (x, y, r, k) => TEA[k] ? cup(x, y, r, k) : glass(x, y, r, { ice: 'lemon', cola: 'reg', water: 'still' }[k]);
+function fork(x, y, L) { const u = L / 300, c = '#D9A66B'; let t = ''; for (let i = 0; i < 4; i++) t += box(x - 27 * u + i * 15.4 * u, y, 8 * u, 74 * u, 4 * u, c); return t + `<path d="M${n1(x - 27 * u)} ${n1(y + 58 * u)}H${n1(x + 27.2 * u)}C${n1(x + 27.2 * u)} ${n1(y + 104 * u)} ${n1(x + 11 * u)} ${n1(y + 112 * u)} ${n1(x + 8 * u)} ${n1(y + 134 * u)}L${n1(x + 12 * u)} ${n1(y + 286 * u)}Q${n1(x + 12 * u)} ${n1(y + 300 * u)} ${n1(x)} ${n1(y + 300 * u)}Q${n1(x - 12 * u)} ${n1(y + 300 * u)} ${n1(x - 12 * u)} ${n1(y + 286 * u)}L${n1(x - 8 * u)} ${n1(y + 134 * u)}C${n1(x - 11 * u)} ${n1(y + 112 * u)} ${n1(x - 27 * u)} ${n1(y + 104 * u)} ${n1(x - 27 * u)} ${n1(y + 58 * u)}Z" fill="${c}"/>` + line(`M${n1(x)} ${n1(y + 150 * u)}V${n1(y + 276 * u)}`, '#BD8448', 3.4 * u, 'opacity=".7"'); }
+/* ланчбокс, как на обложке презентации */
+function bento(x, y, w, h, o, more) {
+  const m = Math.min(w, h), r = m * .13, d = m * .042, g = d * .8, iw = w - 2 * d, ih = h - 2 * d, lw = iw * .37, ri = r - d * .7, X = x + d + lw + g, rw = iw - lw - g, hh = ih * (more ? .68 : .56);
+  return box(x + w * .014, y + h * .035, w, h, r, INK, 'opacity=".16"') + box(x, y, w, h, r, EDGE) + box(x + d * .3, y + d * .3, w - d * .6, h - d * .6, r - d * .3, INK)
+    + grain(x + d, y + d, lw, ih, ri, 3, o.side) + chicken(X, y + d, rw, hh, ri, 4, o.sauce) + veg(X, y + d + hh + g, rw, ih - hh - g, ri, 6, VEG);
+}
+const bowl = (x, y, r, inner) => shade(x, y, r) + dot(x, y, r, EDGE) + dot(x, y, r * .97, INK) + inDot(x, y, r * .87, inner);
+const salad = (x, y, r) => bowl(x, y, r, dot(x, y, r, '#CFE2B4') + [[-.44, -.36, cuke], [.36, -.44, tomato], [0, .06, cuke], [-.5, .36, carrot], [.5, .26, cuke], [.06, .6, tomato]].map(p => p[2](x + p[0] * r, y + p[1] * r, r * .86)).join('') + peas(x - r * .02, y - r * .62, r * .5) + peas(x - r * .1, y + r * .3, r * .46));
+/* широкая сцена для большой карточки меню */
+const ART = {
+  hot: o => hotTray(6, 14, 292, 116, o) + drink(298, 92, 46, o.tea)
+};
+/* крупная сцена для карточки на весь экран, поле 360 на 340 */
+const BIG = {
+  hot: (o, x) => bento(20, x.includes('salad') ? 10 : 46, 262, 224, o, x.includes('meat')) + drink(306, x.includes('salad') ? 70 : 100, 47, o.tea) + (x.includes('salad') ? salad(86, 288, 48) + `<g transform="rotate(78 236 292)">${fork(236, 200, 180)}</g>` : `<g transform="rotate(9 322 230)">${fork(322, 158, 172)}</g>`),
+  full: (o, x) => bento(92, 8, 258, 196, o, x.includes('meat')) + soup(82, 246, 78, o.soup) + bread(178, 292, 58) + (x.includes('salad') ? salad(236, 282, 42) + drink(316, 246, 40, o.tea) : drink(284, 266, 54, o.tea)),
+  big: (o, x) => bento(92, 6, 258, 184, o, x.includes('meat')) + soup(74, 226, 70, o.soup) + salad(196, 268, 58) + bread(116, 312, 46) + drink(304, 250, 48, o.tea),
+  pasta: o => bowl(172, 172, 142, pasta(172 - 130, 172 - 130, 260, 260, 0, 3, o.pasta)) + `<g transform="rotate(14 322 180)">${fork(322, 84, 220)}</g>`,
+  soup: o => soup(160, 160, 134, o.soup) + bread(292, 276, 92),
+  salad: () => salad(172, 170, 140) + `<g transform="rotate(14 324 180)">${fork(324, 84, 220)}</g>`,
+  ice: o => bottle(112, 168, 318, o.ice, -7) + glass(256, 220, 78, o.ice),
+  cola: o => bottle(112, 168, 318, o.cola, -7) + glass(256, 220, 78, o.cola),
+  soda: o => bottle(112, 168, 318, o.soda, -7) + glass(256, 220, 78, o.soda),
+  water: o => bottle(112, 168, 318, o.water, -7) + glass(256, 220, 78, o.water),
+  capp: o => coffee(180, 176, 122, 'capp') + (o.temp === 'hot' ? steam(180) : ''),
+  amer: o => coffee(180, 176, 122, 'amer') + (o.temp === 'hot' ? steam(180) : ''),
+  cro: () => croissant(178, 164, 158), ecl: () => `<g transform="rotate(-16 180 170)">${eclair(180, 170, 316, 104)}</g>`
+};
+const steam = x => [-34, 0, 34].map((d, i) => line(`M${x + d} ${70 - (i % 2) * 8}c-14-14 14-20 0-34c-12-13 12-18 2-30`, '#FFFFFF', 8, 'opacity=".8" class="steam"')).join('');
+const art = (id, o) => `<svg class="art" viewBox="0 0 360 150" aria-hidden="true">${ART[id](o)}</svg>`;
+const big = (id, o = {}, x = []) => `<svg class="art" viewBox="0 0 360 340" aria-hidden="true">${BIG[id](o, x)}</svg>`;
+/* маленькие картинки для плиток с настройками */
+const MINI = {
+  soup: v => soup(30, 30, 27, v), sauce: v => bowl(30, 30, 26, chicken(4, 4, 52, 52, 0, 4, v)), side: v => bowl(30, 30, 26, grain(4, 4, 52, 52, 0, 3, v)),
+  tea: v => drink(30, 30, 26, v), pasta: v => bowl(30, 30, 26, pasta(0, 0, 60, 60, 0, 3, v)), ice: v => glass(30, 31, 25, v), cola: v => glass(30, 31, 25, v), soda: v => glass(30, 31, 25, v), water: v => glass(30, 31, 25, v),
+  temp: v => coffee(30, v === 'hot' ? 38 : 30, v === 'hot' ? 20 : 26, 'amer') + (v === 'hot' ? line('M22 14c-3-4 3-5 0-10M30 14c-3-4 3-5 0-10M38 14c-3-4 3-5 0-10', '#FFFFFF', 2.6) : ''),
+  milk: v => dot(30, 30, 26, '#FFFFFF') + dot(30, 30, 21, v === 'oat' ? '#EAD9B4' : '#F7F3EA') + (v === 'oat' ? [[-7, -5, 30], [6, -7, -30], [0, 7, 80]].map(p => oval(30 + p[0], 30 + p[1], 6, 3, '#BD8448', p[2])).join('') : line('M18 28q4-10 13-11', '#FFFFFF', 3)),
+  syrup: v => v === 'no' ? dot(30, 30, 24, 'none', 'stroke="currentColor" stroke-width="3" opacity=".6"') + line('M14 46L46 14', 'currentColor', 3, 'opacity=".6"') : dot(30, 30, 26, '#FFFFFF') + dot(30, 30, 21, v === 'van' ? '#F3D98B' : '#B8651F') + line('M18 34c5-8 9 6 13-2s8 4 11-3', v === 'van' ? '#FFF6DA' : '#E5A04A', 3.4),
+  meat: () => bowl(30, 30, 26, chicken(2, 2, 56, 56, 0, 9, 'teri')), salad: () => salad(30, 30, 26), shot: () => coffee(30, 30, 24, 'amer')
+};
+const mini = (g, v) => `<svg class="mini" viewBox="0 0 60 60" aria-hidden="true">${MINI[g](v)}</svg>`;
+/* узелок поменьше: для ячеек полки и рисунков */
+const NAPKIN = [['#E2523A', '#A8331F'], ['#4C88C5', '#2C5F96'], ['#F2B42C', '#B97F12'], ['#66A44B', '#3F7A2B']];
+function knot(x, y, w, n = 0) {
+  const [col, dark] = NAPKIN[n % 4], p = 'g' + (++uid), body = 'M14 168C30 126 108 120 150 93C192 120 270 126 286 168L277 270Q274 300 255 300H45Q26 300 23 270Z', ears = 'M146 100C108 90 64 60 67 9C102 9 141 36 155 81ZM154 100C192 90 236 60 233 9C198 9 159 36 145 81Z';
+  return `<g transform="translate(${n1(x)} ${n1(y)}) scale(${(w / 300).toFixed(4)})"><pattern id="${p}" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#FFFEFA"/><rect width="30" height="60" fill="${col}" opacity=".45"/><rect width="60" height="30" fill="${col}" opacity=".45"/></pattern><path d="${ears}${body}" fill="url(#${p})" stroke="${col}" stroke-width="5"/><rect x="126" y="76" width="48" height="44" rx="18" fill="${col}"/>${line('M141 108C102 138 60 162 26 186M159 108C198 138 240 162 274 186', dark, 6, 'opacity=".45"')}</g>`;
+}
+const txt = (x, y, s, c, t, a = 'middle', f = 'Onest', w = 600) => `<text x="${x}" y="${y}" font-family="${f},sans-serif" font-size="${s}" font-weight="${w}" fill="${c}" text-anchor="${a}">${t}</text>`;
+/* шкаф с тёплыми ячейками в холле */
+function hallArt() {
+  let o = box(0, 0, 360, 300, 0, '#F7E3AE') + box(0, 236, 360, 64, 0, '#E0BE82') + box(0, 232, 360, 8, 0, '#C9A264') + box(24, 24, 66, 208, 6, '#C98F49') + box(31, 31, 52, 94, 4, '#CFE5F6') + box(31, 136, 52, 86, 4, '#B9803C') + dot(78, 140, 4, '#F2B42C') + oval(214, 262, 128, 9, 'rgba(23,57,44,.22)');
+  o += box(96, 26, 236, 234, 14, EDGE) + box(100, 30, 228, 226, 11, INK) + box(110, 40, 208, 26, 6, '#0F2A20') + txt(214, 58, 14, '#F2B42C', 'FASTE: обед ждёт', 'middle', 'Unbounded', 500);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 110 + c * 52, y = 74 + r * 60, n = r * 3 + c + 1, on = n === 5, full = [1, 2, 4, 5, 7, 9].includes(n); o += box(x, y, 48, 55, 5, on ? '#F2B42C' : '#0F2A20') + box(x + 3, y + 3, 42, 38, 3, on ? '#FFF1C4' : '#24513F') + (full ? knot(x + 8, y + 5, 32, n) : '') + txt(x + 24, y + 52, 9.5, on ? INK : '#BFD2C6', on ? 'Аня' : n); }
+  o += box(268, 74, 50, 175, 6, '#0F2A20') + box(273, 80, 40, 22, 3, '#CFE2B4') + txt(293, 96, 13, INK, '4821', 'middle', 'Unbounded', 500);
+  for (let i = 0; i < 12; i++) o += box(274 + i % 3 * 13.4, 110 + Math.floor(i / 3) * 14, 11, 11, 3, '#EAF1EC');
+  return `<svg class="scene" viewBox="0 0 360 300" role="img" aria-label="Шкаф FASTE с тёплыми ячейками в холле: ячейка Ани открыта, рядом панель для кода">${o}</svg>`;
+}
+/* окно на улицу */
+function streetArt() {
+  let o = box(0, 0, 360, 300, 0, '#E7D3A4') + box(0, 252, 360, 48, 0, '#B9BFB6') + box(0, 248, 360, 7, 0, '#8E968C'), b = '';
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 8; c++) b += `M${c * 48 - (r % 2) * 24} ${r * 28}h48v28`;
+  o += line(b, '#D3BA84', 1.4) + box(52, 88, 256, 118, 8, EDGE) + box(58, 94, 244, 106, 5, '#24513F') + box(58, 146, 244, 6, 0, '#BD8448');
+  for (let i = 0; i < 5; i++) o += knot(66 + i * 47, 101, 42, i) + txt(87 + i * 47, 163, 10, '#F2D27A', i + 3);
+  o += box(212, 166, 60, 34, 4, '#D9A66B') + dot(120, 178, 13, '#F0CFA8') + box(102, 188, 36, 14, 7, '#F2B42C') + box(105, 164, 30, 9, 4, '#FFFEFA') + box(44, 200, 272, 14, 5, '#D9A66B') + box(44, 210, 272, 5, 2, '#BD8448');
+  let a = ''; for (let i = 0; i < 9; i++) a += `<path d="M${44 + i * 30.2} 52h30.2v36q-15.1 16-30.2 0Z" fill="${i % 2 ? '#FFFEFA' : '#F2B42C'}"/>`;
+  o += `<g>${a}</g>` + box(44, 46, 272, 9, 4, '#D9A02A') + box(112, 8, 136, 32, 8, INK) + txt(180, 31, 19, '#FFFEFA', 'FASTE', 'middle', 'Unbounded', 500);
+  return `<svg class="scene" viewBox="0 0 360 300" role="img" aria-label="Окно FASTE на улицу: за стеклом полка с подписанными обедами">${o}</svg>`;
+}
+/* обед, завязанный в салфетку: ждёт на полке */
+function bundle(col = '#E2523A', dark = '#A8331F') {
+  const p = 'g' + (++uid), body = 'M14 168C30 126 108 120 150 93C192 120 270 126 286 168L277 270Q274 300 255 300H45Q26 300 23 270Z', eL = 'M146 100C108 90 64 60 67 9C102 9 141 36 155 81Z', eR = 'M154 100C192 90 236 60 233 9C198 9 159 36 145 81Z';
+  const fill = t => `<pattern id="${p}${t}" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(${t})"><rect width="42" height="42" fill="#FFFEFA"/><path d="M0 0h21v42H0ZM0 0h42v21H0Z" fill="none"/><rect width="21" height="42" fill="${col}" opacity=".42"/><rect width="42" height="21" fill="${col}" opacity=".42"/></pattern>`;
+  return `<svg class="bundle" viewBox="0 0 300 306" aria-hidden="true"><defs>${fill(0)}${fill(-24)}${fill(24)}</defs><ellipse cx="150" cy="300" rx="132" ry="6" fill="${INK}" opacity=".18"/><path d="${eL}" fill="url(#${p}-24)" stroke="${col}" stroke-width="2.4"/><path d="${eR}" fill="url(#${p}24)" stroke="${col}" stroke-width="2.4"/><path d="${body}" fill="url(#${p}0)" stroke="${col}" stroke-width="2.4"/>${line('M141 108C102 138 60 162 26 186M159 108C198 138 240 162 274 186', dark, 3.6, 'opacity=".5"')}${line('M129 90C111 72 93 51 86 30M171 90C189 72 207 51 214 30', dark, 3, 'opacity=".45"')}<rect x="129" y="78" width="42" height="39" rx="16" fill="${col}"/>${line('M139 86q4 12 0 24M161 86q-4 12 0 24', dark, 3, 'opacity=".6"')}</svg>`;
+}
+
+/* ---------- меню: цены и продукты из таблицы FASTE ----------
+   price: цена, cost: продукты на порцию, dry: бутылка, её не списываем,
+   k: ккал, белки, жиры, углеводы по рецепту */
+const INKT = '#17392C', MILK = '#FFFEFA', GOLD = '#F2B42C';
+const GROUP = [['lunch', 'Обеды'], ['light', 'Полегче'], ['cold', 'Холодное'], ['cafe', 'Кофе и выпечка']];
+const HOTK = [242, 30, 11.5, 4.5], SALK = [140, 1.5, 12, 7];
+const plusK = (...a) => a.reduce((s, x) => s.map((v, i) => v + (x ? x[i] : 0)), [0, 0, 0, 0]);
+const MENU = [
+  { id: 'hot', group: 'lunch', name: 'Горячее с чаем', price: 390, cost: 137.9, size: '350 г и чай 300 мл', opts: ['sauce', 'side', 'tea'], ex: ['meat', 'salad'], k: HOTK, in: 'Куриное бедро 150 г до приготовления, гарнир 65 г в сухом виде, овощи 80 г, соус 18 г' },
+  { id: 'full', group: 'lunch', name: 'Полный обед', price: 490, cost: 204.3, size: '700 г и чай 300 мл', opts: ['soup', 'sauce', 'side', 'tea'], ex: ['meat', 'salad'], k: HOTK, in: 'Суп 350 г с хлебом и горячее 350 г: курица, гарнир, овощи, соус' },
+  { id: 'big', group: 'lunch', name: 'Большой обед', price: 590, cost: 243.1, size: '850 г и чай 300 мл', opts: ['soup', 'sauce', 'side', 'tea'], ex: ['meat'], k: plusK(HOTK, SALK), fresh: 1, in: 'Суп 350 г с хлебом, горячее 350 г и салат 150 г. В столовой такой набор стоит 650 ₽' },
+  { id: 'pasta', group: 'light', name: 'Паста', price: 290, cost: 102.2, size: '320 г', opts: ['pasta'], k: null, in: 'Паста 110 г в сухом виде, соус со сливками и сыром 90 г, курица 40 г или томаты' },
+  { id: 'soup', group: 'light', name: 'Суп с хлебом', price: 220, cost: 66.4, size: '350 г', opts: ['soup'], k: null, in: 'Курица 30 г, овощи 100 г, хлеб 40 г, лапша или сметана' },
+  { id: 'salad', group: 'light', name: 'Салат', price: 120, cost: 38.8, size: '150 г, без мяса', k: SALK, fresh: 1, in: 'Огурец, томат, морковь, горошек, масло' },
+  { id: 'ice', group: 'cold', name: 'Холодный чай Lipton', short: 'Чай Lipton', price: 150, cost: 75, dry: 1, size: '500 мл', opts: ['ice'], fresh: 1, in: 'Бутылка 500 мл, достаём из холодильника. Стакан со льдом дадим, если попросишь' },
+  { id: 'cola', group: 'cold', name: 'Кола «Добрый»', short: 'Кола', price: 150, cost: 60, dry: 1, size: '500 мл', opts: ['cola'], fresh: 1, in: 'Бутылка 500 мл, сильногазированная, холодная' },
+  { id: 'soda', group: 'cold', name: 'Лимонад «Добрый»', short: 'Лимонад', price: 150, cost: 60, dry: 1, size: '500 мл', opts: ['soda'], fresh: 1, in: 'Бутылка 500 мл, с газом, холодная' },
+  { id: 'water', group: 'cold', name: 'Вода', price: 90, cost: 25, dry: 1, size: '500 мл', opts: ['water'], fresh: 1, in: 'Питьевая вода, бутылка 500 мл' },
+  { id: 'capp', group: 'cafe', name: 'Капучино', price: 260, cost: 78, size: '300 мл', opts: ['temp', 'milk', 'syrup'], ex: ['shot'], k: [5, 0, 0, 0], in: 'Кофе 18 г, молоко 250 мл' },
+  { id: 'amer', group: 'cafe', name: 'Американо', price: 190, cost: 52, size: '300 мл', opts: ['temp', 'syrup'], ex: ['shot'], k: [5, 0, 0, 0], in: 'Кофе 18 г и вода' },
+  { id: 'cro', group: 'cafe', name: 'Круассан', price: 180, cost: 43, size: 'сливочный', k: [270, 5, 15, 29], al: 'глютен, молоко, яйца', in: 'Слоёное тесто на сливочном масле' },
+  { id: 'ecl', group: 'cafe', name: 'Эклер', price: 180, cost: 43, size: 'с шоколадом', k: [260, 5, 15, 25], al: 'глютен, молоко, яйца', in: 'Заварное тесто, крем, шоколадная глазурь' }
+];
+/* n: название, s: как звучит в заказе, p: доплата, c: сколько добавляет к себестоимости */
+const OPT = {
+  soup: ['Суп', { noodle: { n: 'Куриный', s: 'куриный суп с лапшой', al: 'глютен, яйца', k: [259, 12.6, 4.8, 40] }, borsch: { n: 'Борщ', s: 'борщ со сметаной', al: 'глютен, молоко', k: [221, 10.6, 6, 29] } }],
+  sauce: ['Соус', { teri: { n: 'Терияки', s: 'курица терияки', al: 'соя, кунжут, глютен', k: [17, .9, 0, 3] }, cream: { n: 'Сливочный', s: 'курица в сливочном соусе', al: 'молоко', k: [36, .5, 3.6, .7] }, tom: { n: 'Томатный', s: 'курица в томатном соусе', k: [11, .2, .4, 1.7] } }],
+  side: ['Гарнир', { rice: { n: 'Рис', s: 'рис', k: [224, 4.4, .5, 51] }, buck: { n: 'Гречка', s: 'гречка', k: [200, 8.2, 2.1, 37] }, bulg: { n: 'Булгур', s: 'булгур', al: 'глютен', k: [222, 8, .9, 41] } }],
+  tea: ['Напиток', { black: { n: 'Чёрный чай', s: 'чёрный чай с лимоном' }, green: { n: 'Зелёный чай', s: 'зелёный чай с мятой' }, berry: { n: 'Ягодный чай', s: 'ягодный чай' }, ice: { n: 'Lipton', s: 'холодный чай Lipton', p: 90, c: 64 }, cola: { n: 'Кола', s: 'кола «Добрый»', p: 90, c: 49 }, water: { n: 'Вода', s: 'вода', p: 40, c: 14 } }],
+  pasta: ['Какая', { chick: { n: 'С курицей', s: 'с курицей и сливками', al: 'глютен, молоко', k: [634, 27.6, 20, 83] }, veg: { n: 'Без мяса', s: 'с томатами и сыром, без мяса', al: 'глютен, молоко', k: [584, 20.4, 17, 85] } }],
+  ice: ['Вкус', { lemon: { n: 'Лимон', s: 'лимон' }, peach: { n: 'Персик', s: 'персик' }, green: { n: 'Зелёный', s: 'зелёный' } }],
+  cola: ['Какая', { reg: { n: 'Обычная', s: 'обычная' }, zero: { n: 'Без сахара', s: 'без сахара' } }],
+  soda: ['Вкус', { orange: { n: 'Апельсин', s: 'апельсин' }, lime: { n: 'Лимон-лайм', s: 'лимон-лайм' } }],
+  water: ['Какая', { still: { n: 'Без газа', s: 'без газа' }, spark: { n: 'С газом', s: 'с газом' } }],
+  temp: ['Температура', { warm: { n: 'Обычная', s: '' }, hot: { n: 'Погорячее', s: 'погорячее' } }],
+  milk: ['Молоко', { cow: { n: 'Обычное', s: '', al: 'молоко', k: [150, 7.5, 8, 12] }, oat: { n: 'Овсяное', s: 'на овсяном', p: 40, c: 21, al: 'глютен', k: [115, 2.5, 7.5, 16] } }],
+  syrup: ['Сироп', { no: { n: 'Без сиропа', s: '' }, van: { n: 'Ваниль', s: 'ваниль', p: 30, c: 11, k: [45, 0, 0, 11] }, car: { n: 'Карамель', s: 'карамель', p: 30, c: 11, k: [45, 0, 0, 11] } }]
+};
+const EXTRA = { meat: { n: 'Двойная курица', s: 'двойная курица', p: 130, c: 82, k: [218, 28.5, 11.3, 0] }, salad: { n: 'Салат', s: 'салат', p: 100, c: 43, k: SALK }, shot: { n: 'Покрепче', s: 'двойной эспрессо', p: 50, c: 25 } };
+/* цвет сцены меняется вместе с выбором */
+const TONE = {
+  hot: o => ({ teri: '#F2B42C', cream: '#F4D68C', tom: '#B4371F' })[o.sauce], full: o => o.soup === 'borsch' ? '#A92C46' : '#EE9A3E', big: o => ({ teri: '#8CC173', cream: '#C9DFA6', tom: '#336A3F' })[o.sauce],
+  pasta: o => o.pasta === 'veg' ? '#EE9A3E' : '#F0C860', soup: o => o.soup === 'borsch' ? '#A92C46' : '#F0A73F', salad: () => '#A9D08F',
+  ice: o => ({ lemon: '#F6CF63', peach: '#F6A583', green: '#C5D98F' })[o.ice], cola: o => o.cola === 'zero' ? '#3B302C' : '#A8331F', soda: o => o.soda === 'lime' ? '#B7D97F' : '#F39A45', water: o => o.water === 'spark' ? '#A6DAC6' : '#9CC8EC',
+  capp: o => o.syrup === 'car' ? '#E0A860' : o.syrup === 'van' ? '#EFD59A' : '#D9AC78', amer: () => '#5E3A21', cro: () => '#F2C879', ecl: () => '#7A4B2F'
+};
+const dark = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 < 128; };
+const tone = (id, o) => { const c = TONE[id](o), d = dark(c); return `--c:${c};--t:${d ? MILK : INKT};--b:${d ? GOLD : INKT};--bt:${d ? INKT : MILK};--gl:${d ? 'rgba(20,8,4,.26);--cloth:var(--cloth2)' : 'rgba(255,255,255,.42)'}`; };
+
+const SLOTS = ['10:00', '11:40', '13:20', '15:30', '17:10'], LEAD = 20, LOSS = 1.1, CUT = .05, SUB = 190, SUBM = 1990;
+const PLACE = { out: ['Окно на улице', 'Стремянный, 38'], hall: ['Ячейка в холле', 'корпус 36'] };
+const spot = p => (p === 'out' ? 'Окно' : 'Ячейка в холле') + ', ' + PLACE[p][1];
+const PAY = { sbp: 'СБП', card: 'Карта', cash: 'При получении' };
+const item = id => MENU.find(m => m.id === id), byOpt = (g, v) => OPT[g][1][v] || Object.values(OPT[g][1])[0];
+const base = id => Object.fromEntries((item(id).opts || []).map(g => [g, Object.keys(OPT[g][1])[0]]));
+const mine = id => ({ ...base(id), ...(S.memo[id] || {}) });
+const $ = (s, r = document) => r.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const rub = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+const many = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? b : c);
+const ico = { back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', x: 'M6 6l12 12M18 6L6 18', down: 'M6 9l6 6 6-6', heart: 'M12 20C5 15.500 3 12 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800C21 12 19 15.500 12 20Z', clock: 'M12 3.500a8.500 8.500 0 1 0 .01 0ZM12 7.500V12l3.200 2', info: 'M12 3.500a8.500 8.500 0 1 0 .01 0ZM12 11v5.500M12 7.500v.1', check: 'M5 12.500l4.500 4.500L19 7.500' };
+const icon = (n, fill) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ico[n]}" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- состояние ---------- */
+const KEY = 'faste-desk-1', FRESH = { day: 0, slot: '13:20', place: 'out', cart: [], name: '', sub: false, done: 0, order: null, view: 'menu', memo: {}, fav: [], hist: [], pay: 'sbp', meals: 12 };
+let S = structuredClone(FRESH), P = null, T = null, stack = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
+const at = (d, t) => { const x = new Date(d), [h, m] = t.split(':'); x.setHours(+h, +m, 0, 0); return x; };
+const free = (d, t) => at(d, t) - Date.now() > LEAD * 6e4;
+function days() { const n = new Date(), r = []; for (let i = 0; r.length < 2; i++) { const x = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i); if (x.getDay() && SLOTS.some(t => free(x, t))) r.push(x); } return r; }
+function dayName(d) { const n = Math.round((new Date(d).setHours(12, 0, 0, 0) - new Date().setHours(12, 0, 0, 0)) / 864e5); return n < 1 ? 'сегодня' : n === 1 ? 'завтра' : ['в воскресенье', 'в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу'][new Date(d).getDay()]; }
+function when() { const d = days(); if (S.day > 1) S.day = 0; if (!free(d[S.day], S.slot)) S.slot = free(d[S.day], '13:20') ? '13:20' : SLOTS.find(t => free(d[S.day], t)); return at(d[S.day], S.slot); }
+const wait = d => { const m = Math.max(0, Math.round((d - Date.now()) / 6e4)); return (m >= 60 ? Math.floor(m / 60) + ' ч ' : '') + (m % 60 || m < 60 ? m % 60 + ' мин' : ''); };
+const soon = t => dayName(t) === 'сегодня' ? 'до звонка ' + wait(t) : dayName(t) + ' к звонку';
+const parts = l => [...Object.entries(l.o).map(([g, v]) => byOpt(g, v)), ...(l.x || []).map(e => EXTRA[e])];
+const price = l => (S.sub && l.id === 'hot' ? SUB : item(l.id).price) + parts(l).reduce((s, x) => s + (x.p || 0), 0);
+const cost = l => item(l.id).cost * (item(l.id).dry ? 1 : LOSS) + parts(l).reduce((s, x) => s + (x.c || 0), 0);
+const says = l => parts(l).map(x => x.s).filter(Boolean).join(', ');
+const total = () => S.cart.reduce((s, l) => s + price(l) * l.q, 0), count = () => S.cart.reduce((s, l) => s + l.q, 0);
+const gift = () => !S.done && S.cart.some(l => ['lunch', 'light'].includes(item(l.id).group));
+const inCart = id => S.cart.filter(l => l.id === id), qty = id => inCart(id).reduce((s, l) => s + l.q, 0);
+const keyOf = (id, o, x = []) => id + JSON.stringify(o) + x.join('+');
+function add(id, o, x = [], q = 1) { const k = keyOf(id, o, x), l = S.cart.find(e => e.k === k); if (l) l.q += q; else if (q > 0) S.cart.push({ k, id, o: { ...o }, x: [...x], q }); S.cart = S.cart.filter(e => e.q > 0); return k; }
+const stage = o => Math.max(o.stage, (m => m <= 5 ? 2 : m <= 20 ? 1 : 0)((o.at - Date.now()) / 6e4));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- слои: страница, шторка, история ---------- */
+const LAY = ['desk', 'page', 'sheet', 'story'];
+const lock = () => { const top = stack.length ? stack[stack.length - 1].id : ''; for (const id of LAY) $('#' + id).inert = !!top && id !== top; };
+function show(id, html, focus = '[data-f]') { $('#toast').classList.remove('on'); const el = $('#' + id); if (el.hidden) stack.push({ id, k: document.activeElement?.dataset?.k }); el.innerHTML = html; el.hidden = false; lock(); $(focus, el)?.focus({ preventScroll: true }); }
+function hide(id) { const el = $('#' + id); if (el.hidden) return; el.hidden = true; el.innerHTML = ''; const i = stack.findIndex(s => s.id === id), [s] = stack.splice(i, 1); lock(); draw(); focusK(s?.k); }
+const focusK = k => k && $(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+function toast(t, act) { const el = $('#toast'); el.innerHTML = `<span>${t}</span>${act || ''}`; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3800); }
+const pm = (act, k, label, big, pre = '') => `<button class="pm" data-act="${act}" data-v="${esc(k)}" data-k="${pre}${act}${esc(k)}" aria-label="${label}">${act.startsWith('minus') ? '−' : '+'}</button>`;
+
+/* ---------- главная: разделы слева, меню по центру, заказ справа ---------- */
+const STORY = {
+  take: ['Как забрать', '#B4371F', [[streetArt, 'Закажи на паре', 'Выбери обед и звонок. Кухня начнёт готовить за 20 минут'], [streetArt, 'К звонку обед на полке', 'Он подписан твоим именем и стоит в тепле за стеклом окна'], [() => bundle(), 'Назови номер и забирай', 'Очереди нет, весь перерыв твой']]],
+  hall: ['Ячейка в холле', '#24513F', [[hallArt, 'Ячейка в холле', 'Тёплый шкаф внутри корпуса 36. Как постамат, только для обеда'], [streetArt, 'Готовим рядом', 'Кухня стоит на Стремянном, 38. К звонку обеды приносят в холл и раскладывают по ячейкам'], [hallArt, 'Вводишь код и ешь', 'Открывается твоя ячейка. На улицу выходить не нужно'], [hallArt, 'Когда появится', 'Сначала открываем окно на улице. Шкаф поставим, когда договоримся с РЭУ']]],
+  sub: ['Абонемент', '#F2B42C', [[() => big('hot', base('hot')), 'Горячее по 190 ₽', 'Абонемент стоит 1 990 ₽ в месяц и окупается с десятого обеда'], [() => big('hot', { ...base('hot'), sauce: 'cream', side: 'buck' }), 'Посчитай для себя', 'В профиле есть калькулятор: сколько раз в месяц ты обедаешь']]],
+  word: ['Обещаем', '#2C5F96', [[() => bundle('#6FA5DB', '#4C88C5'), 'Опоздали мы? Кофе с нас', 'Обед ждёт к звонку. Если не успели, угощаем'], [() => big('soup', base('soup')), 'Одна цена весь день', 'Даже в большой перерыв, когда голодны все'], [() => big('hot', base('hot')), '350 граммов', 'Столько весит горячее, и порция не худеет']]]
+};
+function card(m, kind = '', pre = '') {
+  const wide = kind === 'wide', o = mine(m.id), q = qty(m.id), l = inCart(m.id).pop(), p = price({ id: m.id, o });
+  return `<article class="card ${kind}" style="${tone(m.id, o)}"><button class="hit" data-act="open" data-v="${m.id}" data-k="${pre}o${m.id}" aria-label="${m.name}, ${rub(p)}. Открыть"></button><div class="im">${wide ? art(m.id, o) : big(m.id, o)}</div>${m.fresh && m.group !== 'cold' ? '<span class="new">новинка</span>' : ''}<div class="cap"><b>${m.name}</b><small>${m.size}</small></div>${q ? `<div class="pill on">${pm('minus', l.k, 'Убрать: ' + m.name)}<b>${q}</b>${pm('plus', l.k, 'Добавить ещё: ' + m.name)}</div>` : `<button class="pill" data-act="quick" data-v="${m.id}" data-k="${pre}q${m.id}" aria-label="Добавить: ${m.name}, ${rub(p)}">+ ${rub(p)}</button>`}</article>`;
+}
+function home() {
+  const o = S.order, last = S.hist[0], s = o && stage(o), fav = S.fav.map(item).filter(Boolean);
+  return `<div class="wrap">
+  <header class="hero"><h1>Обед к звонку</h1><p>Выбери обед, звонок и место. Кухня начнёт готовить за 20 минут до звонка.</p></header>
+  ${o ? `<button class="live" data-act="order" data-k="live"><span class="kn"><svg viewBox="0 0 60 62" aria-hidden="true">${knot(2, 1, 56, [1, 2, 0][s])}</svg></span><span><b>${esc(o.name)}, ${['заказ приняли', 'готовим твой обед', 'обед готов'][s]}</b><small>${o.place === 'hall' ? 'Ячейка' : 'Полка'} ${o.no}, к ${o.slot}</small></span>${icon('next')}</button>` : ''}
+  <div class="stories" aria-label="Истории">${Object.entries(STORY).map(([k, v]) => `<button class="st" data-act="story" data-v="${k}" data-k="st${k}" style="background-color:${v[1]};${dark(v[1]) ? `--cloth:var(--cloth2);color:${MILK}` : `color:${INKT}`}"><span class="si">${v[2][0][0]()}</span><b>${v[0]}</b></button>`).join('')}</div>
+  ${last ? `<section class="again"><div class="mi">${last.lines.slice(0, 3).map(l => `<span style="${tone(l.id, l.o)}">${big(l.id, l.o, l.x)}</span>`).join('')}</div><div class="ptx"><b>Как в прошлый раз</b><small>${last.lines.map(l => (l.q > 1 ? l.q + ' × ' : '') + (item(l.id).short || item(l.id).name)).join(', ')}</small></div><button class="pill" data-act="repeat" data-v="0" data-k="rep">+ ${rub(last.lines.reduce((s, l) => s + price(l) * l.q, 0))}</button></section>`
+    : `<section class="coupon"><div><b>Кофе к первому заказу</b><small>Добавим сами, если возьмёшь еду</small></div><span class="num">0 ₽</span></section>`}
+  ${fav.length ? `<section class="sec" id="s-fav"><h2>Любимое</h2><div class="grid">${fav.map((m, i) => card(m, fav.length % 2 && i === fav.length - 1 ? 'row' : '', 'f')).join('')}</div></section>` : ''}
+  ${GROUP.map(([g, name]) => `<section class="sec" id="s-${g}"><h2>${name}${g === 'cold' ? '<i>новинка</i>' : ''}</h2><div class="grid${g === 'cold' || g === 'cafe' ? ' g4' : ''}">${MENU.filter(m => m.group === g).map(m => card(m, { hot: 'wide', salad: 'row' }[m.id])).join('')}</div></section>`).join('')}
+  <section class="kit" id="kit"><h2 class="lead">Пара идёт,<br>обед ждёт</h2><p class="intro">Слева заказывает студент. Здесь видно, что в этот момент получает кухня и сколько остаётся с заказа.</p>${kitchen()}</section>
+  <p class="note">Учебный прототип FASTE: деньги не списываются, заказ никуда не уходит.</p>
+  </div>`;
+}
+function topbar() {
+  const t = when(), o = S.order;
+  return `${LOGO}<button class="pick" data-act="pick" data-k="pick"><span class="num">${S.slot}</span><span class="ptx"><b id="soon">${soon(t)}</b><small>${spot(S.place)}</small></span>${icon('down')}</button><span class="grow"></span>${o ? `<button class="tpill" data-act="order" data-k="tlive"><i></i><span>${esc(o.name)}: ${['заказ приняли', 'готовим обед', 'обед готов'][stage(o)]}</span></button>` : ''}<button class="ava" data-act="me" data-k="me" aria-label="Профиль, история и абонемент">${S.name ? esc(S.name[0].toUpperCase()) : icon('clock')}</button>`;
+}
+function cats() {
+  const fav = S.fav.map(item).filter(Boolean), tabs = (fav.length ? [['fav', 'Любимое']] : []).concat(GROUP);
+  return `<div class="tabs" id="tabs">${tabs.map(([v, name]) => `<button data-act="tab" data-v="${v}" data-k="t${v}">${name}</button>`).join('')}</div>
+  <button class="promo" data-act="me" data-k="promo"><b>Абонемент</b><span>Горячее с чаем по 190 ₽ вместо 390. Стоит 1 990 ₽ в месяц.</span></button>
+  <button class="link" data-act="kscroll" data-k="kscroll">Что видит кухня</button>`;
+}
+function sidebar() {
+  const n = count(), t = when(), empty = !S.cart.length, offer = ['cola', 'ice', 'ecl', 'salad', 'capp', 'soda'].filter(id => !qty(id)).slice(0, 4);
+  return `<div class="side-body">
+  <div class="side-head"><h2>Твой заказ</h2><span>${n ? many(n, 'позиция', 'позиции', 'позиций') : 'пока пусто'}</span></div>
+  ${empty ? '<div class="empty"><b>Заказа пока нет</b><p>Выбери обед или напиток слева, и он появится здесь.</p></div>' : S.cart.map(l => `<div class="ln"><button class="th" style="${tone(l.id, l.o)}" data-act="edit" data-v="${esc(l.k)}" data-k="e${esc(l.k)}" aria-label="Изменить: ${item(l.id).name}">${big(l.id, l.o, l.x)}</button><div class="lt"><b>${item(l.id).name}</b>${says(l) ? `<small>${says(l)}</small>` : ''}<div class="lr"><span class="step">${pm('minus', l.k, 'Убрать одну', '', 's')}<b>${l.q}</b>${pm('plus', l.k, 'Добавить ещё', '', 's')}</span><span class="num">${rub(price(l) * l.q)}</span></div></div></div>`).join('')}
+  ${gift() ? `<div class="ln"><span class="th" style="${tone('amer', {})}">${big('amer')}</span><div class="lt"><b>Американо</b><small>подарок к первому заказу</small><div class="lr"><span></span><span class="num">0 ₽</span></div></div></div>` : ''}
+  ${!empty && offer.length ? `<h3>Добавить к обеду</h3><div class="offer">${offer.map(id => { const o = mine(id); return `<button style="${tone(id, o)}" data-act="offer" data-v="${id}" data-k="of${id}" aria-label="Добавить: ${item(id).name}"><span>${big(id, o)}</span><b>${item(id).short || item(id).name}</b><small>+ ${rub(price({ id, o }))}</small></button>`; }).join('')}</div>` : ''}
+  <button class="pick" data-act="pick" data-k="spick"><span class="num">${S.slot}</span><span class="ptx"><b id="soon2">${soon(t)}</b><small>${spot(S.place)}</small></span>${icon('down')}</button>
+  <div class="fld"><label for="name">Имя на узелке</label><input type="text" id="name" maxlength="14" autocomplete="given-name" placeholder="Аня" value="${esc(S.name)}"><p class="err" id="err" role="alert"></p></div>
+  <h3>Оплата</h3><div class="seg three">${Object.entries(PAY).map(([k, v]) => `<button data-act="pay" data-v="${k}" data-k="pay${k}" aria-pressed="${S.pay === k}">${v}</button>`).join('')}</div>
+  <p class="note">Это прототип: деньги не списываются.${S.sub ? ' Горячее с чаем посчитано по абонементу.' : ''}</p>
+  </div>
+  <div class="side-foot"><button class="cta" data-act="buy" data-k="buy"${empty ? ' disabled' : ''}><span>Заказать к ${S.slot}</span><span class="num">${rub(total())}</span></button></div>`;
+}
+/* ---------- карточка на весь экран ---------- */
+function product(id, line) {
+  const ids = MENU.filter(m => m.group === item(id).group).map(m => m.id);
+  P = { ids, i: ids.indexOf(id), o: {}, x: {}, tab: {}, q: line ? line.q : 1, edit: line ? line.k : null };
+  for (const k of ids) { P.o[k] = mine(k); P.x[k] = []; }
+  if (line) { P.o[id] = { ...line.o }; P.x[id] = [...(line.x || [])]; }
+  show('page', `<section class="prod" id="prod" role="dialog" aria-modal="true" aria-labelledby="pt"><header class="ptop"><button class="rnd" data-act="close" data-v="page" aria-label="Назад">${icon('back')}</button><h2 id="pt" tabindex="-1" data-f></h2><button class="rnd" data-act="fav" data-k="fav" id="fav"></button></header><div class="nut" id="nut"></div>
+  <div class="stagewrap"><div class="deck" id="deck" tabindex="0" aria-label="Листай, чтобы посмотреть соседние позиции">${ids.map(k => `<div class="pg">${big(k, P.o[k], P.x[k])}</div>`).join('')}</div></div>
+  <div class="sumr"><button class="rnd ar l" data-act="flip" data-v="-1" data-k="fl" aria-label="Предыдущая позиция">${icon('back')}</button><p class="sum" id="sum" aria-live="polite"></p><button class="rnd ar r" data-act="flip" data-v="1" data-k="fr" aria-label="Следующая позиция">${icon('next')}</button></div><div class="opts" id="opts"></div><footer class="buy" id="buy"></footer></section>`);
+  const d = $('#deck'); d.scrollLeft = P.i * d.clientWidth; let raf = 0;
+  d.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(ids.length - 1, Math.round(d.scrollLeft / d.clientWidth))); if (P && i !== P.i) { P.i = i; P.q = 1; P.edit = null; paint(); } }); });
+  paint();
+}
+const cur = () => { const id = P.ids[P.i]; return { id, o: P.o[id], x: P.x[id] }; };
+function paint(redraw) {
+  const l = cur(), m = item(l.id), k = document.activeElement?.dataset?.k, row = $('.tiles', $('#opts')), sl = row && row.dataset.for === l.id + P.tab[l.id] ? row.scrollLeft : 0;
+  $('#prod').style.cssText = tone(l.id, l.o); $('#pt').textContent = m.name; $('#fav').innerHTML = icon('heart', S.fav.includes(l.id)); $('#fav').setAttribute('aria-pressed', S.fav.includes(l.id)); $('#fav').setAttribute('aria-label', 'В любимое');
+  if (redraw) { const p = $('#deck').children[P.i]; p.innerHTML = big(l.id, l.o, l.x); }
+  const kk = kcal(l), info = `<button class="det" data-act="info" data-k="info">Состав ${icon('down')}</button>`;
+  $('#nut').innerHTML = (kk ? [['ккал', kk[0]], ['белки', kk[1], 'г'], ['жиры', kk[2], 'г'], ['углеводы', kk[3], 'г']].map(n => `<span><b>${Math.round(n[1])}${n[2] ? ' ' + n[2] : ''}</b>${n[0]}</span>`).join('') : `<span><b>${m.size}</b>объём</span><span><b>из холодильника</b>подаём</span>`) + info;
+  $('#sum').textContent = says(l) ? says(l)[0].toUpperCase() + says(l).slice(1) : m.size;
+  const gs = [...(m.opts || []), ...(m.ex ? ['ex'] : [])]; if (!gs.includes(P.tab[l.id])) P.tab[l.id] = gs[0]; const g = P.tab[l.id];
+  const tile = (act, v, on, x, g2) => `<button class="tile" data-act="${act}" data-v="${v}" data-k="${act}${v}" aria-pressed="${on}">${mini(g2, v)}<b>${x.n}</b><small>${x.p ? '+' + rub(x.p) : act === 'extra' || m.group === 'cold' ? '' : 'входит'}</small>${on ? `<i class="tick2">${icon('check')}</i>` : ''}</button>`;
+  $('#opts').innerHTML = !gs.length ? '' : (gs.length > 1 ? `<div class="gtabs">${gs.map(x => `<button data-act="gtab" data-v="${x}" data-k="g${x}" aria-pressed="${x === g}">${x === 'ex' ? 'Добавить' : OPT[x][0]}</button>`).join('')}</div>` : '') + `<div class="tiles" data-for="${l.id + g}" role="group" aria-label="${g === 'ex' ? 'Добавить' : OPT[g][0]}">${g === 'ex' ? m.ex.map(e => tile('extra', e, l.x.includes(e), EXTRA[e], e)).join('') : Object.entries(OPT[g][1]).map(([v, x]) => tile('opt', v, l.o[g] === v, x, g)).join('')}</div>`;
+  const r2 = $('.tiles', $('#opts')); if (r2) r2.scrollLeft = sl;
+  $('#buy').innerHTML = `<div class="qty">${pm('minusq', '', 'Меньше')}<b>${P.q}</b>${pm('plusq', '', 'Больше')}</div><button class="cta" data-act="put" data-k="put"><span>${P.edit ? 'Сохранить' : 'В заказ'}</span><span class="num">${rub(price(l) * P.q)}</span></button>`;
+  const [a, b] = [$('.ar.l'), $('.ar.r')]; if (a) { a.disabled = !P.i; b.disabled = P.i === P.ids.length - 1; }
+  if (k) focusK(k);
+}
+function kcal(l) { const m = item(l.id); if (m.group === 'cold') return null; return plusK(m.k, ...parts(l).map(x => x.k)); }
+function info() {
+  const l = cur(), m = item(l.id), a = [...new Set([...(m.al || '').split(', '), ...(['soup', 'full', 'big'].includes(l.id) ? ['глютен'] : []), ...parts(l).flatMap(x => (x.al || '').split(', '))].filter(Boolean))];
+  show('sheet', `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="it"><div class="body"><h2 id="it" tabindex="-1" data-f>${m.name}</h2><p>${m.in}</p><dl class="dl"><dt>Сейчас выбрано</dt><dd>${says(l) || m.size}</dd><dt>Вес и объём</dt><dd>${m.size}</dd>${m.dry ? '' : `<dt>Аллергены</dt><dd>${a.length ? a.join(', ') : 'основных нет'}</dd>`}</dl>${m.dry ? '<p class="note">Калории и состав смотри на этикетке: они зависят от вкуса.</p>' : '<p class="note">Калории посчитаны по рецепту порции, напиток к обеду не входит.</p>'}</div><button class="x" data-act="close" data-v="sheet" aria-label="Закрыть">${icon('x')}</button></div>`);
+}
+
+/* ---------- когда и где забрать ---------- */
+function pick() {
+  const t = when(), d = days(), hall = S.place === 'hall', y = $('.body', $('#sheet'))?.scrollTop || 0;
+  show('sheet', `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="pk"><div class="body"><h2 id="pk" tabindex="-1" data-f>К какому звонку?</h2>
+  <div class="seg">${d.map((x, i) => `<button data-act="day" data-v="${i}" data-k="d${i}" aria-pressed="${S.day === i}">${dayName(x)}</button>`).join('')}</div>
+  <div class="times">${SLOTS.map(s => `<button data-act="slot" data-v="${s}" data-k="s${s}" aria-pressed="${s === S.slot}" ${free(d[S.day], s) ? '' : 'disabled'}>${s}</button>`).join('')}</div>
+  <h3>Где забрать</h3><div class="seg">${Object.entries(PLACE).map(([k, v]) => `<button data-act="place" data-v="${k}" data-k="p${k}" aria-pressed="${S.place === k}">${v[0]}</button>`).join('')}</div>
+  <div class="pic2">${hall ? hallArt() : streetArt()}</div>
+  <p><b>${hall ? 'Холл корпуса 36.' : 'Стремянный, 38, соседний с главным корпусом дом.'}</b> ${hall ? 'Шкаф с тёплыми ячейками. Обед приносят к звонку, ты вводишь код, и твоя ячейка открывается.' : 'Кухня и полка за стеклом. Называешь номер полки и забираешь обед через окно.'}</p>${hall ? '<p class="note">Шкаф появится, когда договоримся с РЭУ. Пока его можно попробовать здесь.</p>' : ''}</div>
+  <div class="act"><button class="cta" data-act="close" data-v="sheet"><span>Готово</span><span class="num">${S.slot}</span></button></div><button class="x" data-act="close" data-v="sheet" aria-label="Закрыть">${icon('x')}</button></div>`, $('#sheet').hidden ? '[data-f]' : '.none');
+  $('.body', $('#sheet')).scrollTop = y;
+}
+/* ---------- заказ: электронная полка ---------- */
+const ALSO = { 2: ['Марк', 1], 5: ['Лиза', 3], 9: ['Тимур', 0], 11: ['Соня', 2] };
+const TELL = [['заказ приняли', ''], ['готовим твой обед', 'Соберём за 5 минут до звонка. Опоздаем, кофе с нас'], ['обед готов', 'Ешь спокойно, очереди нет']];
+const left = o => { const t = soon(o.at); return t[0].toUpperCase() + t.slice(1) + '. Начнём готовить за 20 минут до него'; };
+function order() {
+  const o = S.order, s = stage(o), p = PLACE[o.place], hall = o.place === 'hall';
+  show('page', `<section class="ord s${s}" role="dialog" aria-modal="true" aria-labelledby="ot"><header class="ptop"><button class="rnd" data-act="close" data-v="page" aria-label="На главную">${icon('back')}</button><span class="tm">${p[0]}</span><span class="rnd ghosted" aria-hidden="true"></span></header>
+  <div class="body"><h2 id="ot" tabindex="-1" data-f aria-live="polite">${esc(o.name)}, ${TELL[s][0]}</h2><p class="sub" id="osoon">${TELL[s][1] || left(o)}</p>
+  <div class="rack" role="img" aria-label="Полка: твоя ячейка ${o.no}">${[...Array(12)].map((_, i) => { const n = i + 1, me = n === o.no, a = !me && ALSO[n]; return `<div class="cell ${me ? 'me' : ''}">${me ? (s === 2 ? `<svg viewBox="0 0 60 62">${knot(2, 1, 56, 0)}</svg>` : '<i class="dots"><u></u><u></u><u></u></i>') : a ? `<svg viewBox="0 0 60 62">${knot(2, 1, 56, a[1])}</svg>` : ''}<span>${me ? esc(o.name) : a ? a[0] : n}</span></div>`; }).join('')}</div>
+  <p class="tiny">Соседние имена для примера</p>
+  <ol class="steps">${['Приняли', 'Готовим', hall ? 'В ячейке' : 'На полке'].map((x, i) => `<li class="${i <= s ? 'on' : ''}">${x}</li>`).join('')}</ol>
+  <div class="codes"><div>${hall ? 'Ячейка' : 'Полка'}<b>${o.no}</b></div><div>Код<b>${o.code}</b></div><div>К звонку<b>${o.slot}</b></div></div>
+  <div class="how"><div class="hp">${hall ? hallArt() : streetArt()}</div><p><b>${p.join(', ')}.</b> ${hall ? 'Введи код на панели, ячейка ' + o.no + ' откроется.' : 'Назови номер ' + o.no + ', обед уже собран и подписан.'}</p></div>
+  <div class="bag"><h3>В узелке</h3>${o.lines.map(l => `<p>${l.q} × ${item(l.id).name}${says(l) ? ': ' + says(l) : ''}</p>`).join('')}${o.gift ? '<p>1 × Американо, подарок к первому заказу</p>' : ''}<p class="tot"><span>${PAY[o.pay] || PAY.sbp}</span><span class="num">${rub(o.total)}</span></p></div>
+  <button class="link" data-act="kitchen" data-k="kit2">Что видит кухня</button>${s < 1 ? '<button class="link" data-act="cancel" data-k="cancel">Отменить заказ</button>' : ''}</div>
+  <div class="act">${s < 2 ? '<button class="cta" data-act="skip" data-k="skip"><span>Промотать время к звонку</span></button>' : '<button class="cta" data-act="taken" data-k="taken"><span>Забрал, спасибо</span></button>'}</div></section>`);
+}
+
+/* ---------- профиль: имя, абонемент, история ---------- */
+const subSum = n => [n * 390, SUBM + n * SUB];
+function subText() { const [a, b] = subSum(S.meals), d = a - b; return `<div class="cmp"><span>Без абонемента</span><i><u style="width:${a / 78}%"></u></i><b>${rub(a)}</b><span>С абонементом</span><i><u class="g" style="width:${b / 78}%"></u></i><b>${rub(b)}</b></div><p><b>${d > 0 ? 'Экономия ' + rub(d) + ' в месяц' : 'Пока выгоднее платить за каждый обед'}</b></p>`; }
+function me() {
+  show('page', `<section class="me" role="dialog" aria-modal="true" aria-labelledby="mt"><header class="ptop"><button class="rnd" data-act="close" data-v="page" aria-label="Назад">${icon('back')}</button><h2 id="mt" tabindex="-1" data-f>Профиль</h2><span class="rnd ghosted" aria-hidden="true"></span></header><div class="body">
+  <div class="fld"><label for="name2">Имя на узелке</label><input type="text" id="name2" maxlength="14" autocomplete="given-name" placeholder="Аня" value="${esc(S.name)}"></div>
+  <section class="box gold"><h3>Абонемент</h3><p>1 990 ₽ в месяц, горячее с чаем по 190 ₽ вместо 390.</p><label for="meals">Обедов в месяц: <b id="mn">${S.meals}</b></label><input type="range" id="meals" min="1" max="20" value="${S.meals}"><div id="cmp">${subText()}</div><button class="cta" data-act="sub" data-k="sub"><span>${S.sub ? 'Отключить абонемент' : 'Подключить'}</span>${S.sub ? '' : '<span class="num">1 990 ₽</span>'}</button></section>
+  <section><h3>Прошлые заказы</h3>${S.hist.length ? S.hist.map((h, i) => `<div class="hs"><div><b>${new Date(h.ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}, к ${h.slot}</b><small>${h.lines.map(l => (l.q > 1 ? l.q + ' × ' : '') + item(l.id).name).join(', ')}</small></div><button class="pill" data-act="repeat" data-v="${i}" data-k="rp${i}">Повторить</button></div>`).join('') : '<p class="note">Здесь появятся заказы, чтобы повторять их одним касанием.</p>'}</section>
+  <button class="link" data-act="reset" data-k="reset">Сбросить показ и начать заново</button></div></section>`);
+}
+
+/* ---------- истории ---------- */
+function story() {
+  const [, c, sl] = STORY[T.id], s = sl[T.i], d = dark(c), last = T.i === sl.length - 1;
+  show('story', `<section class="sto" style="background-color:${c};color:${d ? MILK : INKT};--b:${d ? GOLD : INKT};--bt:${d ? INKT + ';--cloth:var(--cloth2)' : MILK}" role="dialog" aria-modal="true" aria-labelledby="sh"><div class="prog">${sl.map((_, i) => `<i class="${i <= T.i ? 'on' : ''}"></i>`).join('')}</div><button class="rnd cl" data-act="close" data-v="story" aria-label="Закрыть">${icon('x')}</button><div class="sart">${s[0]()}</div><div class="stx"><h2 id="sh" tabindex="-1" data-f>${s[1]}</h2><p>${s[2]}</p></div><div class="sbt">${T.i ? `<button class="rnd" data-act="prev" data-k="prev" aria-label="Назад">${icon('back')}</button>` : ''}<button class="cta" data-act="next" data-k="next"><span>${!last ? 'Дальше' : T.id === 'sub' ? 'Открыть калькулятор' : 'Понятно'}</span></button></div></section>`);
+}
+
+/* ---------- изнанка: кухня и деньги ---------- */
+const DEMO = { name: 'Марк', slot: '13:20', no: 2, demo: 1, total: 580, gift: false, lines: [{ id: 'full', o: { soup: 'borsch', sauce: 'cream', side: 'buck', tea: 'cola' }, x: [], q: 1 }] };
+const early = (t, m) => { const x = at(new Date(), t); x.setMinutes(x.getMinutes() - m); return x.toTimeString().slice(0, 5); };
+const ticket = o => `<article class="tick"><div class="hd"><span class="num">${o.slot}</span><b>${o.place === 'hall' ? 'ячейка' : 'полка'} ${o.no}</b></div><small>собрать до ${early(o.slot, 5)}${o.demo ? ', пример заказа' : o.place === 'hall' ? ', отнести в холл' : ''}</small><ul>${o.lines.map(l => `<li><b>${l.q} × ${item(l.id).name}</b>${says(l) ? '<br>' + says(l) : ''}</li>`).join('')}${o.gift ? '<li><b>1 × Американо</b><br>подарок</li>' : ''}</ul><span class="hand">${esc(o.name)}</span></article>`;
+function money(o) {
+  const c = o.lines.reduce((s, l) => s + cost(l) * l.q, 0) + (o.gift ? 52 * LOSS : 0), t = o.total * CUT, m = o.total - c - t, w = v => (Math.max(0, v) / o.total * 100).toFixed(1);
+  const R = [['Продукты и списания', c, '#EFA53A'], ['Налог и банк, 5%', t, '#4C88C5'], ['Аренда, зарплаты и прибыль', m, '#7DB564']].map(r => [...r, Math.floor(r[1])]);
+  /* округляем так, чтобы три строки сложились ровно в сумму заказа */
+  let rest = o.total - R.reduce((s, r) => s + r[3], 0); [...R].sort((a, b) => b[1] % 1 - a[1] % 1).forEach(r => { if (rest > 0) { r[3]++; rest--; } });
+  return `<section class="money"><h3>Куда уйдут ${rub(o.total)}${o.demo ? ' из примера' : ''}</h3><div class="cut" aria-hidden="true">${R.map(r => `<i style="width:${w(r[1])}%;background:${r[2]}"></i>`).join('')}</div><dl>${R.map(r => `<dt style="--c:${r[2]}">${r[0]}</dt><dd>${rub(r[3])}</dd>`).join('')}</dl></section>`;
+}
+const live = () => S.order || (S.cart.length ? { name: S.name || 'Собирает заказ', slot: S.slot, no: '?', place: S.place, lines: S.cart, gift: gift(), total: total() } : null);
+const kitchen = () => { const o = live(); return `<div class="duo">${o ? ticket(o) : ''}${ticket(DEMO)}</div>${money(o || DEMO)}`; };
+/* ---------- отрисовка и действия ---------- */
+function draw() {
+  const h = $('#home'), y = h.scrollTop, k = stack.length ? 0 : document.activeElement?.dataset?.k;
+  $('#top').innerHTML = topbar(); $('#cats').innerHTML = cats(); h.innerHTML = home(); h.scrollTop = y; $('#side').innerHTML = sidebar();
+  h.dataset.mark = S.slot + S.day + (S.order ? stage(S.order) : ''); if (k) focusK(k); spy(); save();
+}
+function spy() {
+  const h = $('#home'), t = $('#tabs'); if (!t) return;
+  const y = h.getBoundingClientRect().top + 90; let on = '';
+  for (const s of h.querySelectorAll('.sec')) if (s.getBoundingClientRect().top <= y) on = s.id.slice(2);
+  for (const b of t.children) b.setAttribute('aria-current', b.dataset.v === (on || t.children[0].dataset.v));
+}
+const toSec = el => { const h = $('#home'); h.scrollTo({ top: h.scrollTop + el.getBoundingClientRect().top - h.getBoundingClientRect().top - 12, behavior: calm ? 'auto' : 'smooth' }); };
+const ACT = {
+  open: b => product(b.dataset.v),
+  close: b => { const v = b.dataset.v; hide(v); if (v === 'page') P = null; },
+  pick: () => pick(), info: () => info(), me: () => me(), order: () => order(),
+  kitchen: () => { hide('page'); toSec($('#kit')); },
+  kscroll: () => toSec($('#kit')),
+  tab: b => toSec($('#s-' + b.dataset.v)),
+  quick: b => { const id = b.dataset.v, o = mine(id), sec = b.closest('.sec').id, k = add(id, o); draw(); $(`#${sec} [data-k="${CSS.escape('plus' + k)}"]`)?.focus({ preventScroll: true }); toast('Добавили: ' + item(id).name + (says({ o }) ? ', ' + says({ o }) : ''), item(id).opts ? `<button data-act="edit" data-v="${esc(k)}">Изменить</button>` : ''); },
+  edit: b => { const l = S.cart.find(e => e.k === b.dataset.v); if (l) product(l.id, l); },
+  offer: b => { add(b.dataset.v, mine(b.dataset.v)); draw(); },
+  plus: b => { const l = S.cart.find(e => e.k === b.dataset.v); if (l) l.q++; draw(); },
+  minus: b => { const l = S.cart.find(e => e.k === b.dataset.v); if (l) add(l.id, l.o, l.x, -1); draw(); },
+  plusq: () => { P.q = Math.min(20, P.q + 1); paint(); }, minusq: () => { P.q = Math.max(1, P.q - 1); paint(); },
+  opt: b => { const l = cur(); l.o[P.tab[l.id]] = b.dataset.v; paint(1); },
+  extra: b => { const l = cur(), i = l.x.indexOf(b.dataset.v); i < 0 ? l.x.push(b.dataset.v) : l.x.splice(i, 1); l.x.sort(); paint(1); },
+  gtab: b => { P.tab[cur().id] = b.dataset.v; paint(); },
+  flip: b => { const d = $('#deck'); d.scrollTo({ left: (P.i + +b.dataset.v) * d.clientWidth, behavior: calm ? 'auto' : 'smooth' }); },
+  fav: () => { const { id } = cur(), i = S.fav.indexOf(id); i < 0 ? S.fav.push(id) : S.fav.splice(i, 1); paint(); save(); },
+  put: () => { const l = cur(), was = P.edit; if (was) S.cart = S.cart.filter(e => e.k !== was); add(l.id, l.o, l.x, P.q); S.memo[l.id] = { ...l.o }; hide('page'); P = null; toast((was ? 'Изменили: ' : 'Добавили: ') + item(l.id).name); },
+  day: b => { S.day = +b.dataset.v; when(); re(b); }, slot: b => { S.slot = b.dataset.v; re(b); }, place: b => { S.place = b.dataset.v; re(b); },
+  pay: b => { S.pay = b.dataset.v; draw(); focusK(b.dataset.k); },
+  buy: () => {
+    if (!S.cart.length) return;
+    S.name = $('#name').value.trim(); if (!S.name) { $('#err').textContent = 'Напиши имя: мы подпишем узелок'; $('#name').focus(); return; }
+    const t = when(), taken = Object.keys(ALSO).map(Number), open = [...Array(12)].map((_, i) => i + 1).filter(n => !taken.includes(n));
+    S.order = { name: S.name, slot: S.slot, at: +t, place: S.place, pay: S.pay, lines: S.cart, gift: gift(), total: total(), no: open[Math.floor(Math.random() * open.length)], code: String(1000 + Math.floor(Math.random() * 9000)), stage: 0 };
+    S.hist = [{ ts: Date.now(), slot: S.slot, lines: S.cart }, ...S.hist].slice(0, 5); S.cart = []; S.done++; draw(); order();
+  },
+  skip: () => { S.order.stage = stage(S.order) + 1; order(); draw(); },
+  taken: () => { S.order = null; $('#home').scrollTop = 0; hide('page'); toast('Приятного аппетита'); },
+  cancel: () => { S.cart = S.order.lines; S.done--; S.hist.shift(); S.order = null; hide('page'); toast('Заказ отменён, всё снова в корзине'); },
+  repeat: b => { for (const l of S.hist[+b.dataset.v].lines) add(l.id, l.o, l.x, l.q); if (!$('#page').hidden) hide('page'); draw(); },
+  sub: () => { S.sub = !S.sub; me(); draw(); focusK('sub'); toast(S.sub ? 'Абонемент включён: горячее с чаем 190 ₽' : 'Абонемент отключён'); },
+  reset: () => { S = structuredClone(FRESH); hide('page'); $('#home').scrollTop = 0; toast('Показ сброшен'); },
+  story: b => { T = { id: b.dataset.v, i: 0 }; story(); }, prev: () => { T.i--; story(); },
+  next: () => { if (T.i < STORY[T.id][2].length - 1) { T.i++; story(); } else { const g = T.id === 'sub'; hide('story'); if (g) me(); } }
+};
+function re(b) { pick(); focusK(b.dataset.k); draw(); }
+document.addEventListener('click', e => { if (['page', 'sheet', 'story'].includes(e.target.id)) return ACT.close({ dataset: { v: e.target.id } }); const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b); });
+document.addEventListener('keydown', e => {
+  const top = stack[stack.length - 1]?.id;
+  if (e.key === 'Escape' && top) ACT.close({ dataset: { v: top } });
+  if (e.key === 'Enter' && e.target.id === 'name') ACT.buy();
+  if (top === 'page' && P && e.target.type !== 'range' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { const d = e.key === 'ArrowLeft' ? -1 : 1; if (P.ids[P.i + d]) { e.preventDefault(); ACT.flip({ dataset: { v: d } }); } }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'name' || e.target.id === 'name2') { S.name = e.target.value; if ($('#err')) $('#err').textContent = ''; save(); }
+  if (e.target.id === 'meals') { S.meals = +e.target.value; $('#mn').textContent = S.meals; $('#cmp').innerHTML = subText(); save(); }
+});
+$('#home').addEventListener('scroll', spy, { passive: true });
+addEventListener('resize', () => { const d = $('#deck'); if (d && P) d.scrollLeft = P.i * d.clientWidth; });
+/* ---------- запуск ---------- */
+function start(d) {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { }
+  if (d && d.cart) Object.assign(S, d);
+  const ok = l => item(l.id) && (l.x = l.x || [], l.k = keyOf(l.id, l.o = { ...base(l.id), ...l.o }, l.x));
+  S.cart = S.cart.filter(ok); S.hist = (S.hist || []).filter(h => (h.lines = h.lines.filter(ok)).length); S.fav = S.fav || []; S.memo = S.memo || {};
+  if (S.order && (Date.now() - S.order.at > 3 * 36e5 || !S.order.lines.every(ok))) S.order = null;
+  draw();
+}
+const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready ? hot.ready(start) : start(hot?.data);
+/* раз в полминуты обновляем время до звонка и состояние заказа */
+setInterval(() => {
+  if (document.hidden) return;
+  const mark = () => S.slot + S.day + (S.order ? stage(S.order) : ''), was = $('#home').dataset.mark, t = when(), ord = $('.ord');
+  if (was !== mark()) { if (ord && S.order) order(); if (!stack.length || ord) draw(); }
+  else { for (const id of ['soon', 'soon2']) { const el = $('#' + id); if (el) el.textContent = soon(t); } if (ord && S.order && !stage(S.order)) $('#osoon').textContent = left(S.order); }
+}, 30000);
+}
+</script>
+</body>
+</html>
